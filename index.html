@@ -9722,7 +9722,7 @@ document.addEventListener('keydown', function(e) {
 (function () {
     const PRISTINE_INDEX_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     const ADMIN_SMS_NUMBER = '8010015600';
-    const PERMANENT_STUDIO_API_URL = 'https://script.google.com/macros/s/AKfycbx6LZR-XGyrp0RlM6-059-chEeMrYc3n39QRBBn8aN0YhN-BnDkUvwDYB6Bxm8DFjfA/exec';
+    const PERMANENT_STUDIO_API_URL = 'https://script.google.com/macros/s/AKfycbxVckNvog2NNI1PS3trENGfPyj5bR6WODdWv4C5YlfVquHYCXTwIUtdYx6I1gQjscY_/exec';
     const STUDIO_EMAIL = 'aakaardancestudio@gmail.com';
     function hashAdminPin(pin) {
         const s = 'AAKAAR-PIN-SALT-2026::' + String(pin || '').trim();
@@ -9859,7 +9859,7 @@ document.addEventListener('keydown', function(e) {
     function ensureStateDefaults(obj) {
         if (!Array.isArray(obj.madVideos)) obj.madVideos = [];
         if (!obj.madNextEvent || typeof obj.madNextEvent !== 'object') obj.madNextEvent = { title: 'M.A.D — Monthly Annual Day', date: '', time: '17:00', venue: 'AAKAAR Dance Studio • Karve Nagar, Pune' };
-        if (!obj.smsWebhookUrl || !String(obj.smsWebhookUrl).trim().startsWith('https://')) {
+        if (!obj.smsWebhookUrl || !String(obj.smsWebhookUrl).trim().startsWith('https://') || String(obj.smsWebhookUrl).trim() === 'https://script.google.com/macros/s/AKfycbx6LZR-XGyrp0RlM6-059-chEeMrYc3n39QRBBn8aN0YhN-BnDkUvwDYB6Bxm8DFjfA/exec') {
             obj.smsWebhookUrl = PERMANENT_STUDIO_API_URL;
         }
         if (!Array.isArray(obj.videos)) obj.videos = JSON.parse(JSON.stringify(VIDEO_LIBRARY));
