@@ -6679,6 +6679,35 @@ html, body {
         .mad-date-row {
             display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;
         }
+        
+        .mad-admin-bar {
+            display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+        }
+        .mad-admin-bar.hidden { display: none !important; }
+        .mad-plus-btn {
+            flex: 1; min-width: 150px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            background: #241e19; color: #fffaf2; border: 1px solid #241e19;
+            padding: 9px 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+        }
+        .mad-sched-toggle-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            background: #faf6f0; color: #5c4028; border: 1px solid #d5c7b8;
+            padding: 9px 12px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+        }
+        .mad-admin-drawer {
+            background: #fffdf9; border: 1px solid #c9b59c;
+            padding: 12px; margin-bottom: 12px;
+        }
+        .mad-admin-drawer.hidden { display: none !important; }
+        .mad-achieve-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 0.68rem; font-weight: 800;
+            background: #fdf3e3; color: #8f5c2c;
+            border: 1px solid #e6c999; padding: 2px 7px;
+            white-space: nowrap;
+        }
+
         .mad-date-tag {
             font-size: 0.68rem; font-weight: 700;
             padding: 2px 7px; border: 1px solid var(--border-color);
@@ -6687,17 +6716,17 @@ html, body {
 
         .mad-bar-btn {
             margin-top: 8px;
-            background: linear-gradient(135deg, #2a221d 0%, #3d2e24 100%) !important;
-            color: #fffaf2 !important;
-            border: 1px solid #594333 !important;
+            background: var(--card-bg, #fffdf9) !important;
+            color: var(--text-color, #241b15) !important;
+            border: 1px solid var(--border-color, #dfd4c6) !important;
         }
-        .mad-bar-btn .helper-text { color: #dfd1c1 !important; }
+        .mad-bar-btn .helper-text { color: var(--muted-text, #6e5c4f) !important; }
         .mad-bar-icon {
             width: 42px; height: 42px; flex-shrink: 0;
-            background: rgba(212, 168, 102, 0.16);
-            border: 1px solid rgba(212, 168, 102, 0.45);
+            background: #f5efe6;
+            border: 1px solid #dfd4c6;
             display: flex; align-items: center; justify-content: center;
-            color: #e2b878;
+            color: #7c522c;
         }
         .mad-hero-card {
             background: linear-gradient(135deg, #241e19 0%, #3b2c22 100%);
@@ -6944,12 +6973,12 @@ html, body {
                     <svg class="ui-svg-ico" viewBox="0 0 24 24" style="width:22px;height:22px;"><polygon points="5 3 19 12 5 21 5 3"/><line x1="19" y1="5" x2="19" y2="19" stroke-width="1.8"/></svg>
                 </div>
                 <div>
-                    <div style="font-size:0.98rem; font-weight:800; letter-spacing:0.35px; color:#fffaf2;">M.A.D — Monthly Annual Day</div>
+                    <div style="font-size:0.98rem; font-weight:800; letter-spacing:0.35px; color:#241b15;">M.A.D — Monthly Annual Day</div>
                     <div class="helper-text" style="margin:2px 0 0;">Kids, Ladies &amp; Advanced monthly performance archive</div>
                     <span id="home-mad-cd-pill" class="mad-home-cd-pill hidden">Next M.A.D: —</span>
                 </div>
             </div>
-            <span style="font-size:1.05rem; font-weight:800; color:#e2b878;">→</span>
+            <span style="font-size:1.05rem; font-weight:800; color:#7c522c;">→</span>
         </button>
 
         <div id="home-countdown-card" class="countdown-card">
@@ -7272,6 +7301,73 @@ html, body {
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
             <button type="button" id="mad-back-btn" class="btn btn-outline btn-sm" style="width:auto; padding:6px 12px;">← Back</button>
             <span id="mad-total-badge" class="status-badge status-paid">0 Videos</span>
+        </div>
+
+        <!-- DIRECT ADMIN CONTROLS INSIDE M.A.D (Strictly Hidden for Students & Faculty) -->
+        <div id="mad-direct-admin-bar" class="mad-admin-bar hidden">
+            <button type="button" id="mad-toggle-upload-btn" class="mad-plus-btn">
+                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.6;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Add M.A.D Video</span>
+            </button>
+            <button type="button" id="mad-toggle-sched-btn" class="mad-sched-toggle-btn">
+                <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Set M.A.D Date</span>
+            </button>
+        </div>
+
+        <div id="mad-direct-sched-drawer" class="mad-admin-drawer hidden">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <strong style="font-size:0.84rem; color:#241e19;">Set Upcoming M.A.D Date &amp; Countdown</strong>
+                <button type="button" id="mad-close-sched-drawer" class="btn btn-outline btn-sm" style="width:auto; padding:3px 8px; font-size:0.7rem;">✕</button>
+            </div>
+            <form id="madDirectScheduleForm" style="display:flex; flex-direction:column; gap:7px;">
+                <input type="text" id="mad-dir-next-title" required placeholder="Event Title (e.g. January M.A.D — Monthly Annual Day)">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div>
+                        <label for="mad-dir-next-date" style="font-size:0.72rem;">M.A.D Event Date</label>
+                        <input type="date" id="mad-dir-next-date" required style="width:100%; box-sizing:border-box; min-width:0;">
+                    </div>
+                    <div>
+                        <label for="mad-dir-next-time" style="font-size:0.72rem;">Time</label>
+                        <input type="time" id="mad-dir-next-time" value="17:00" style="width:100%; box-sizing:border-box; min-width:0;">
+                    </div>
+                </div>
+                <input type="text" id="mad-dir-next-venue" placeholder="Venue / Note (e.g. Karve Nagar Studio Stage • All Batches)">
+                <button type="submit" class="btn btn-sm">Save M.A.D Countdown for All Students</button>
+            </form>
+        </div>
+
+        <div id="mad-direct-upload-drawer" class="mad-admin-drawer hidden">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <strong style="font-size:0.84rem; color:#241e19;">+ Upload New M.A.D Performance Video</strong>
+                <button type="button" id="mad-close-upload-drawer" class="btn btn-outline btn-sm" style="width:auto; padding:3px 8px; font-size:0.7rem;">✕</button>
+            </div>
+            <form id="madDirectUploadForm" style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div>
+                        <label for="mad-dir-event-date" style="font-size:0.72rem;">M.A.D Event Date (Month &amp; Year)</label>
+                        <input type="date" id="mad-dir-event-date" required style="width:100%; box-sizing:border-box; min-width:0;">
+                    </div>
+                    <div>
+                        <label for="mad-dir-batch" style="font-size:0.72rem;">Batch</label>
+                        <select id="mad-dir-batch" required style="width:100%; box-sizing:border-box;">
+                            <option value="Kids">Kids Batch</option>
+                            <option value="Ladies">Ladies Batch</option>
+                            <option value="Advanced">Advanced Batch</option>
+                            <option value="All Batches">All Batches / Special</option>
+                        </select>
+                    </div>
+                </div>
+                <input type="text" id="mad-dir-title" required placeholder="Performance Title (e.g. Kids Batch — Bollywood Medley)">
+                <input type="text" id="mad-dir-achievement" placeholder="Achievement / Highlight (optional, e.g. Best Performance / Star Performer)">
+                <input type="text" id="mad-dir-performers" placeholder="Performers / Note (optional, e.g. Aarav, Riya &amp; Kids Group)">
+                <input type="url" id="mad-dir-url" placeholder="YouTube / Google Drive / MP4 Link (Best for all students)">
+                <div>
+                    <label for="mad-dir-file" style="font-size:0.72rem;">Or Upload Video File From Device (IndexedDB • Zero Hang)</label>
+                    <input type="file" id="mad-dir-file" accept="video/*" style="font-size:0.78rem;">
+                </div>
+                <button type="submit" id="mad-dir-submit-btn" class="btn btn-sm">Publish M.A.D Performance</button>
+            </form>
         </div>
 
         <div class="mad-hero-card">
@@ -8363,6 +8459,7 @@ html, body {
                                 </div>
                             </div>
                             <input type="text" id="admin-mad-title" required placeholder="Performance Title (e.g. Kids Batch — Jan M.A.D Showcase)">
+                            <input type="text" id="admin-mad-achievement" placeholder="Achievement / Highlight (optional, e.g. Best Performance / Star Performer)">
                             <input type="text" id="admin-mad-performers" placeholder="Performers / Note (optional, e.g. Group Performance • Karve Nagar)">
                             <input type="url" id="admin-mad-url" placeholder="YouTube / Google Drive / MP4 Link (Recommended for all students)">
                             <div>
@@ -9717,6 +9814,17 @@ document.addEventListener('keydown', function(e) {
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+
+<div id="mad-player-modal" class="hidden" role="dialog" aria-modal="true" aria-label="M.A.D Performance Player" onclick="if(event.target===this && window.aakaarCloseMadPlayer) window.aakaarCloseMadPlayer();">
+        <div class="mad-player-top" style="position:relative; z-index:10005; flex-shrink:0;">
+            <div style="min-width:0; flex:1;">
+                <div id="mad-player-title" style="font-size:0.95rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">M.A.D Performance</div>
+                <div id="mad-player-meta" style="font-size:0.74rem; color:#d7c6b3;">Month • Batch</div>
+            </div>
+            <button type="button" id="mad-player-close-btn" onclick="if(window.aakaarCloseMadPlayer) window.aakaarCloseMadPlayer();" class="btn btn-sm" style="width:auto; flex-shrink:0; background:#3d2e24; color:#fffaf2; border:1px solid #e2b878; padding:8px 14px; font-weight:800; cursor:pointer;">✕ Close</button>
+        </div>
+        <div id="mad-player-stage" class="mad-player-stage"></div>
+    </div>
 
 <script>
 (function () {
@@ -15250,6 +15358,7 @@ document.addEventListener('keydown', function(e) {
                             id: String(cm.id),
                             title: String(cm.title || 'M.A.D Performance'),
                             eventDate: String(cm.eventDate || ''),
+                            achievement: String(cm.achievement || ''),
                             monthKey: String(cm.monthKey || '2026-12'),
                             monthLabel: String(cm.monthLabel || 'Dec 2026'),
                             batch: String(cm.batch || 'All Batches'),
@@ -18979,6 +19088,14 @@ function testSetup() {
             if (inDate && !inDate.value && ev.date) inDate.value = ev.date;
             if (inTime && ev.time) inTime.value = ev.time;
             if (inVenue && !inVenue.value && ev.venue) inVenue.value = ev.venue;
+            const dTitle = document.getElementById('mad-dir-next-title');
+            const dDate = document.getElementById('mad-dir-next-date');
+            const dTime = document.getElementById('mad-dir-next-time');
+            const dVenue = document.getElementById('mad-dir-next-venue');
+            if (dTitle && !dTitle.value && ev.title) dTitle.value = ev.title;
+            if (dDate && !dDate.value && ev.date) dDate.value = ev.date;
+            if (dTime && ev.time) dTime.value = ev.time;
+            if (dVenue && !dVenue.value && ev.venue) dVenue.value = ev.venue;
 
             if (!ev.date) {
                 if (datePill) datePill.textContent = 'Next Date Announced Soon';
@@ -19031,13 +19148,25 @@ function testSetup() {
         function closeMadPlayer() {
             const modal = document.getElementById('mad-player-modal');
             const stage = document.getElementById('mad-player-stage');
-            if (stage) stage.innerHTML = '';
+            if (stage) {
+                stage.querySelectorAll('video').forEach((v) => {
+                    try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+                });
+                stage.innerHTML = '';
+            }
             if (activeMadObjectUrl) {
                 try { URL.revokeObjectURL(activeMadObjectUrl); } catch (e) {}
                 activeMadObjectUrl = null;
             }
             if (modal) modal.classList.add('hidden');
         }
+        window.aakaarCloseMadPlayer = closeMadPlayer;
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('mad-player-modal');
+                if (modal && !modal.classList.contains('hidden')) closeMadPlayer();
+            }
+        });
 
         async function openMadPlayer(videoItem) {
             if (!videoItem) return;
@@ -19086,6 +19215,13 @@ function testSetup() {
 
         function renderMadArchive() {
             renderMadCountdown();
+            const isAdminNow = (typeof isVerifiedAdmin === 'function' ? isVerifiedAdmin() : false) || !!adminUnlocked;
+            const admBar = document.getElementById('mad-direct-admin-bar');
+            if (admBar) admBar.classList.toggle('hidden', !isAdminNow);
+            if (!isAdminNow) {
+                document.getElementById('mad-direct-upload-drawer')?.classList.add('hidden');
+                document.getElementById('mad-direct-sched-drawer')?.classList.add('hidden');
+            }
             const list = Array.isArray(state.madVideos) ? state.madVideos : [];
             const totalBadge = document.getElementById('mad-total-badge');
             const monthWrap = document.getElementById('mad-month-tabs');
@@ -19141,10 +19277,12 @@ function testSetup() {
                             '<div class="mad-card-body">' +
                                 '<div class="mad-card-title">' + escMad(v.title) + '</div>' +
                                 '<div class="mad-card-meta">' + escMad(v.performers || 'AAKAAR Monthly Annual Day Performance') + ' • ' + srcTag + '</div>' +
+                                (v.achievement ? '<div style="margin-top:3px;"><span class="mad-achieve-badge">★ ' + escMad(v.achievement) + '</span></div>' : '') +
                                 '<div class="mad-date-row">' +
                                     '<span class="mad-date-tag">M.A.D Date: ' + escMad(evDateTxt) + '</span>' +
                                     (upDateTxt ? '<span class="mad-date-tag">Uploaded: ' + escMad(upDateTxt) + '</span>' : '') +
                                 '</div>' +
+                                (isAdminNow ? '<div style="margin-top:6px;display:flex;justify-content:flex-end;"><button type="button" class="btn btn-outline btn-sm" data-mad-card-del="' + escMad(v.id) + '" style="width:auto;padding:3px 9px;font-size:0.7rem;color:#b91c1c;border-color:#fca5a5;">Delete Video</button></div>' : '') +
                             '</div>' +
                         '</article>';
                     }).join('');
@@ -19208,12 +19346,120 @@ function testSetup() {
             renderMadArchive();
         });
 
-        document.getElementById('mad-video-grid')?.addEventListener('click', (e) => {
+        async function removeMadVideoById(id) {
+            const item = (state.madVideos || []).find(v => v.id === id);
+            state.madVideos = (state.madVideos || []).filter(v => v.id !== id);
+            saveState();
+            if (item && item.sourceType === 'local') await deleteMadBlob(id);
+            if (item && item.sourceType === 'link' && typeof postToStudioApi === 'function') {
+                postToStudioApi({ action: 'DELETE_MAD_VIDEO', id }).catch(() => {});
+            }
+            renderMadArchive();
+            showToast('M.A.D video removed.');
+        }
+
+        document.getElementById('mad-video-grid')?.addEventListener('click', async (e) => {
+            const delBtn = e.target.closest('[data-mad-card-del]');
+            if (delBtn) {
+                e.stopPropagation();
+                await removeMadVideoById(delBtn.getAttribute('data-mad-card-del'));
+                return;
+            }
             const box = e.target.closest('[data-mad-play]');
             if (!box) return;
             const id = box.getAttribute('data-mad-play');
             const item = (state.madVideos || []).find(v => v.id === id);
             if (item) openMadPlayer(item);
+        });
+
+        // Direct Admin Drawers inside #panel-mad
+        document.getElementById('mad-toggle-upload-btn')?.addEventListener('click', () => {
+            const up = document.getElementById('mad-direct-upload-drawer');
+            const sc = document.getElementById('mad-direct-sched-drawer');
+            if (sc) sc.classList.add('hidden');
+            if (up) up.classList.toggle('hidden');
+        });
+        document.getElementById('mad-toggle-sched-btn')?.addEventListener('click', () => {
+            const up = document.getElementById('mad-direct-upload-drawer');
+            const sc = document.getElementById('mad-direct-sched-drawer');
+            if (up) up.classList.add('hidden');
+            if (sc) sc.classList.toggle('hidden');
+        });
+        document.getElementById('mad-close-upload-drawer')?.addEventListener('click', () => {
+            document.getElementById('mad-direct-upload-drawer')?.classList.add('hidden');
+        });
+        document.getElementById('mad-close-sched-drawer')?.addEventListener('click', () => {
+            document.getElementById('mad-direct-sched-drawer')?.classList.add('hidden');
+        });
+
+        const dirEvDateInput = document.getElementById('mad-dir-event-date');
+        if (dirEvDateInput && !dirEvDateInput.value) {
+            const now = new Date();
+            dirEvDateInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        }
+
+        document.getElementById('madDirectScheduleForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = (document.getElementById('mad-dir-next-title')?.value || '').trim() || 'M.A.D — Monthly Annual Day';
+            const date = (document.getElementById('mad-dir-next-date')?.value || '').trim();
+            const time = (document.getElementById('mad-dir-next-time')?.value || '17:00').trim();
+            const venue = (document.getElementById('mad-dir-next-venue')?.value || '').trim() || 'AAKAAR Dance Studio • Karve Nagar, Pune';
+            if (!date) { showToast('Please select the M.A.D event date.'); return; }
+            state.madNextEvent = { title, date, time, venue };
+            saveState();
+            if (typeof postToStudioApi === 'function') {
+                postToStudioApi({ action: 'SAVE_MAD_EVENT', title, date, time, venue }).catch(() => {});
+            }
+            renderMadCountdown();
+            document.getElementById('mad-direct-sched-drawer')?.classList.add('hidden');
+            showToast('M.A.D Date & Live Countdown updated for all students!');
+        });
+
+        document.getElementById('madDirectUploadForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const eventDate = (document.getElementById('mad-dir-event-date')?.value || '').trim();
+            const mKey = eventDate ? eventDate.slice(0, 7) : '';
+            const batch = document.getElementById('mad-dir-batch')?.value || 'Kids';
+            const title = (document.getElementById('mad-dir-title')?.value || '').trim();
+            const achievement = (document.getElementById('mad-dir-achievement')?.value || '').trim();
+            const performers = (document.getElementById('mad-dir-performers')?.value || '').trim();
+            const url = (document.getElementById('mad-dir-url')?.value || '').trim();
+            const fileInput = document.getElementById('mad-dir-file');
+            const file = fileInput && fileInput.files && fileInput.files[0];
+
+            if (!eventDate || !title) { showToast('Please select M.A.D Event Date and Performance Title.'); return; }
+            if (!url && !file) { showToast('Paste a YouTube/Drive link OR select a video file.'); return; }
+
+            const id = 'MAD-' + Date.now();
+            const monthLabel = formatMonthKeyLabel(mKey);
+            const submitBtn = document.getElementById('mad-dir-submit-btn');
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Publishing...'; }
+
+            try {
+                const rec = {
+                    id, title, eventDate, monthKey: mKey, monthLabel, batch, achievement, performers,
+                    sourceType: file ? 'local' : 'link',
+                    url: file ? '' : url,
+                    createdAt: new Date().toISOString()
+                };
+                if (file) {
+                    await saveMadBlob(id, file);
+                } else if (typeof postToStudioApi === 'function') {
+                    postToStudioApi({ action: 'SAVE_MAD_VIDEO', ...rec }).catch(() => {});
+                }
+                if (!Array.isArray(state.madVideos)) state.madVideos = [];
+                state.madVideos.unshift(rec);
+                saveState();
+                e.target.reset();
+                if (dirEvDateInput) dirEvDateInput.value = eventDate;
+                document.getElementById('mad-direct-upload-drawer')?.classList.add('hidden');
+                renderMadArchive();
+                showToast(file ? 'M.A.D video published (IndexedDB • Zero Lag)!' : 'M.A.D video published & synced to Cloud!');
+            } catch (err) {
+                showToast('Could not save video. Try a YouTube/Drive link for large files.');
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Publish M.A.D Performance'; }
+            }
         });
 
         document.getElementById('admin-mad-list')?.addEventListener('click', async (e) => {
@@ -19260,6 +19506,7 @@ function testSetup() {
             const mKey = eventDate ? eventDate.slice(0, 7) : '';
             const batch = document.getElementById('admin-mad-batch')?.value || 'Kids';
             const title = (document.getElementById('admin-mad-title')?.value || '').trim();
+            const achievement = (document.getElementById('admin-mad-achievement')?.value || '').trim();
             const performers = (document.getElementById('admin-mad-performers')?.value || '').trim();
             const url = (document.getElementById('admin-mad-url')?.value || '').trim();
             const fileInput = document.getElementById('admin-mad-file');
@@ -19281,6 +19528,7 @@ function testSetup() {
                     monthKey: mKey,
                     monthLabel,
                     batch,
+                    achievement,
                     performers,
                     sourceType: file ? 'local' : 'link',
                     url: file ? '' : url,
@@ -19317,16 +19565,7 @@ function testSetup() {
 </script>
 
 
-    <div id="mad-player-modal" class="hidden" role="dialog" aria-modal="true" aria-label="M.A.D Performance Player">
-        <div class="mad-player-top">
-            <div style="min-width:0;">
-                <div id="mad-player-title" style="font-size:0.95rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">M.A.D Performance</div>
-                <div id="mad-player-meta" style="font-size:0.74rem; color:#d7c6b3;">Month • Batch</div>
-            </div>
-            <button type="button" id="mad-player-close-btn" class="btn btn-sm" style="width:auto; background:#3d2e24; color:#fffaf2; border:1px solid #6b5240; padding:6px 12px;">✕ Close</button>
-        </div>
-        <div id="mad-player-stage" class="mad-player-stage"></div>
-    </div>
-
+    
+            
 </body>
 </html>
