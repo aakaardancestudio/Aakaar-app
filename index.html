@@ -7000,10 +7000,77 @@ html, body {
             <div class="list-item-top" style="align-items:center; margin-bottom:8px;">
                 <div>
                     <h2 id="home-gallery-title" style="margin:0; font-size:1.02rem;">Studio Moments &amp; Gallery</h2>
-                    <div id="home-gallery-subtitle" class="helper-text" style="margin:2px 0 0;">Tap any folder or photo to view full screen</div>
+                    <div id="home-gallery-subtitle" class="helper-text" style="margin:2px 0 0;">Photos &amp; Videos organized by folder (Aakaar, Celebration, Timepass, Games &amp; more)</div>
                 </div>
                 <span id="home-gallery-count-badge" class="status-badge status-paid">Albums</span>
             </div>
+
+            <!-- DIRECT ADMIN GALLERY CONTROLS (Strictly Hidden for Students & Faculty) -->
+            <div id="gal-direct-admin-bar" class="mad-admin-bar hidden" style="margin-bottom:8px;">
+                <button type="button" id="gal-toggle-upload-btn" class="mad-plus-btn">
+                    <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.6;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Add Photo / Video</span>
+                </button>
+                <button type="button" id="gal-toggle-folder-btn" class="mad-sched-toggle-btn">
+                    <span>+ New Folder</span>
+                </button>
+            </div>
+
+            <div id="gal-direct-folder-drawer" class="mad-admin-drawer hidden">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                    <strong style="font-size:0.82rem; color:#241e19;">Create New Unique Gallery Folder</strong>
+                    <button type="button" id="gal-close-folder-drawer" class="btn btn-outline btn-sm" style="width:auto; padding:2px 8px; font-size:0.7rem;">✕</button>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <input type="text" id="gal-new-folder-name" placeholder="Folder Name (e.g. Birthdays, Picnic, Backstage)" style="flex:1; min-width:0;">
+                    <button type="button" id="gal-save-folder-btn" class="btn btn-sm" style="width:auto; white-space:nowrap;">Create ✓</button>
+                </div>
+            </div>
+
+            <div id="gal-direct-upload-drawer" class="mad-admin-drawer hidden">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                    <strong style="font-size:0.84rem; color:#241e19;">+ Add Photo or Video to Folder</strong>
+                    <button type="button" id="gal-close-upload-drawer" class="btn btn-outline btn-sm" style="width:auto; padding:2px 8px; font-size:0.7rem;">✕</button>
+                </div>
+                <form id="galDirectUploadForm" style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div>
+                            <label for="gal-dir-folder" style="font-size:0.72rem;">1. Choose Folder</label>
+                            <select id="gal-dir-folder" required style="width:100%; box-sizing:border-box;">
+                                <option value="Aakaar">Aakaar</option>
+                                <option value="Celebration">Celebration</option>
+                                <option value="Timepass">Timepass</option>
+                                <option value="Games">Games</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="gal-dir-type" style="font-size:0.72rem;">2. Photo or Video</label>
+                            <select id="gal-dir-type" required style="width:100%; box-sizing:border-box;">
+                                <option value="photo">Photo</option>
+                                <option value="video">Video</option>
+                            </select>
+                        </div>
+                    </div>
+                    <input type="text" id="gal-dir-caption" required placeholder="Title / Occasion (e.g. Aarohi's Birthday Celebration / Musical Chairs Game)">
+                    <div>
+                        <label for="gal-dir-date" style="font-size:0.72rem;">Date (optional)</label>
+                        <input type="date" id="gal-dir-date" style="width:100%; box-sizing:border-box; min-width:0;">
+                    </div>
+                    <div id="gal-dir-photo-wrap">
+                        <label for="gal-dir-photo-file" style="font-size:0.72rem;">3. Choose Photo(s) From Phone / Gallery</label>
+                        <input type="file" id="gal-dir-photo-file" accept="image/*" multiple style="font-size:0.78rem;">
+                    </div>
+                    <div id="gal-dir-video-wrap" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
+                        <input type="url" id="gal-dir-video-url" placeholder="Or Paste Video Link (Optional)">
+                        <div>
+                            <label for="gal-dir-video-file" style="font-size:0.72rem;">Or Pick Video From iPhone / Gallery (IndexedDB • Zero Lag)</label>
+                            <input type="file" id="gal-dir-video-file" accept="video/*" style="font-size:0.78rem;">
+                        </div>
+                    </div>
+                    <button type="submit" id="gal-dir-submit-btn" class="btn btn-sm">Upload to Folder ✓</button>
+                </form>
+            </div>
+
             <div id="home-gallery-folders" class="gal-folder-tabs"></div>
             <div id="home-gallery-strip" class="gal-photo-grid"></div>
         </div>
@@ -7361,7 +7428,7 @@ html, body {
                 <input type="text" id="mad-dir-title" required placeholder="Performance Title (e.g. Kids Batch — Bollywood Medley)">
                 <input type="text" id="mad-dir-achievement" placeholder="Achievement / Highlight (optional, e.g. Best Performance / Star Performer)">
                 <input type="text" id="mad-dir-performers" placeholder="Performers / Note (optional, e.g. Aarav, Riya &amp; Kids Group)">
-                <input type="url" id="mad-dir-url" placeholder="YouTube / Google Drive / MP4 Link (Best for all students)">
+                <input type="url" id="mad-dir-url" placeholder="Or Paste Video Link (Optional)">
                 <div>
                     <label for="mad-dir-file" style="font-size:0.72rem;">Upload Video From iPhone / Gallery (Auto-Uploads to AAKAAR Cloud for All Students)</label>
                     <input type="file" id="mad-dir-file" accept="video/*" style="font-size:0.78rem;">
@@ -8379,28 +8446,49 @@ html, body {
                             <span id="admin-vid-total-badge" class="status-badge status-paid">0 Videos</span>
                         </div>
                         <p class="helper-text" style="margin:0 0 8px;">Add 10, 20, 50+ named videos inside any dance style (Contemporary, Hip Hop, Bollywood, or custom style) with full notes &amp; links:</p>
-                        <form id="adminVideoForm" style="display:flex; flex-direction:column; gap:7px; margin-bottom:10px;">
+                        <form id="adminVideoForm" style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
                             <input type="hidden" id="admin-vid-edit-id" value="">
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                                <select id="admin-vid-style">
+
+                            <div style="padding:10px; background:#faf6f0; border:1px solid var(--border-color); display:flex; flex-direction:column; gap:7px;">
+                                <div style="font-size:0.74rem; font-weight:800; color:#5c4028; text-transform:uppercase; letter-spacing:0.04em;">Step 1 • Select or Create Unique Folder</div>
+                                <select id="admin-vid-style" style="width:100%; box-sizing:border-box;">
                                     <option value="Contemporary">Contemporary</option>
                                     <option value="Hip Hop">Hip Hop</option>
                                     <option value="Bollywood">Bollywood</option>
                                     <option value="Semi-Classical">Semi-Classical</option>
                                     <option value="Freestyle">Freestyle</option>
                                 </select>
-                                <input type="text" id="admin-vid-custom-style" placeholder="Or New Style (optional)">
+                                <div style="display:flex; gap:6px;">
+                                    <input type="text" id="admin-vid-custom-style" placeholder="New Unique Folder Name (e.g. Kids Warmup / Jan Batch)" style="flex:1; min-width:0;">
+                                    <button type="button" id="admin-vid-create-folder-btn" class="btn btn-outline btn-sm" style="width:auto; white-space:nowrap; padding:6px 10px;">+ Create Folder</button>
+                                </div>
                             </div>
-                            <input type="text" id="admin-vid-title" required placeholder="Video Name / Title (e.g. Hip Hop Grooves #12)">
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                                <input type="text" id="admin-vid-duration" placeholder="Duration (e.g. 12 min)">
-                                <input type="url" id="admin-vid-url" placeholder="YouTube / Drive / Reel URL">
+
+                            <div style="padding:10px; background:#faf6f0; border:1px solid var(--border-color); display:flex; flex-direction:column; gap:7px;">
+                                <div style="font-size:0.74rem; font-weight:800; color:#5c4028; text-transform:uppercase; letter-spacing:0.04em;">Step 2 • Video Name &amp; Upload From Phone</div>
+                                <input type="text" id="admin-vid-title" required placeholder="Video Title (e.g. Hip Hop Grooves #1)">
+                                <div>
+                                    <label for="admin-vid-file" style="font-size:0.72rem; font-weight:700; color:#5c4028;">Upload Video From Phone / Gallery (Saves to AAKAAR Cloud)</label>
+                                    <input type="file" id="admin-vid-file" accept="video/*" style="font-size:0.78rem;">
+                                </div>
+                                <input type="url" id="admin-vid-url" placeholder="Or Paste Video Link (Optional)">
                             </div>
-                            <input type="text" id="admin-vid-desc" placeholder="Reference / Description text (shown to students)">
-                            <input type="text" id="admin-vid-steps" placeholder="Step breakdown / counts / practice notes">
-                            <input type="file" id="admin-vid-thumb-file" accept="image/*" style="font-size:0.78rem;">
+
+                            <details style="padding:8px 10px; background:#fffdf9; border:1px solid var(--border-color);">
+                                <summary style="font-size:0.76rem; font-weight:700; color:#6e5c4f; cursor:pointer;">Optional • Duration, Notes &amp; Custom Thumbnail</summary>
+                                <div style="display:flex; flex-direction:column; gap:7px; margin-top:8px;">
+                                    <input type="text" id="admin-vid-duration" placeholder="Duration (e.g. 5 min)">
+                                    <input type="text" id="admin-vid-desc" placeholder="Short description (optional)">
+                                    <input type="text" id="admin-vid-steps" placeholder="Practice notes / counts (optional)">
+                                    <div>
+                                        <label for="admin-vid-thumb-file" style="font-size:0.72rem;">Custom Cover Photo (optional)</label>
+                                        <input type="file" id="admin-vid-thumb-file" accept="image/*" style="font-size:0.78rem;">
+                                    </div>
+                                </div>
+                            </details>
+
                             <div style="display:flex; gap:6px;">
-                                <button type="submit" id="admin-vid-submit-btn" class="btn btn-sm" style="flex:1;">+ Add Practice Video</button>
+                                <button type="submit" id="admin-vid-submit-btn" class="btn btn-sm" style="flex:1;">Upload &amp; Save Video ✓</button>
                                 <button type="button" id="admin-vid-cancel-edit-btn" class="btn btn-outline btn-sm hidden">Cancel Edit</button>
                             </div>
                         </form>
@@ -8458,7 +8546,7 @@ html, body {
                             <input type="text" id="admin-mad-title" required placeholder="Performance Title (e.g. Kids Batch — Jan M.A.D Showcase)">
                             <input type="text" id="admin-mad-achievement" placeholder="Achievement / Highlight (optional, e.g. Best Performance / Star Performer)">
                             <input type="text" id="admin-mad-performers" placeholder="Performers / Note (optional, e.g. Group Performance • Karve Nagar)">
-                            <input type="url" id="admin-mad-url" placeholder="YouTube / Google Drive / MP4 Link (Recommended for all students)">
+                            <input type="url" id="admin-mad-url" placeholder="Or Paste Video Link (Optional)">
                             <div>
                                 <label for="admin-mad-file" style="font-size:0.74rem;">Upload Video From iPhone / Gallery (Auto-Uploads to AAKAAR Cloud for All Students)</label>
                                 <input type="file" id="admin-mad-file" accept="video/*" style="font-size:0.78rem;">
@@ -15422,6 +15510,61 @@ document.addEventListener('keydown', function(e) {
                     venue: String(data.madNextEvent.venue || 'AAKAAR Dance Studio • Karve Nagar, Pune')
                 };
             }
+            if (data && Array.isArray(data.galleryMedia)) {
+                if (!Array.isArray(state.galleryPhotos)) state.galleryPhotos = [];
+                if (!Array.isArray(state.galleryVideos)) state.galleryVideos = [];
+                if (!Array.isArray(state.customGalleryFolders)) state.customGalleryFolders = ['Aakaar', 'Celebration', 'Timepass', 'Games'];
+                data.galleryMedia.forEach((gm) => {
+                    if (!gm || !gm.id) return;
+                    const fld = String(gm.folder || 'Aakaar');
+                    if (!state.customGalleryFolders.some((f) => f.toLowerCase() === fld.toLowerCase())) {
+                        state.customGalleryFolders.push(fld);
+                    }
+                    if (gm.kind === 'video') {
+                        const vIdx = state.galleryVideos.findIndex((v) => v.id === gm.id);
+                        if (vIdx !== -1 && gm.url && !state.galleryVideos[vIdx].url) {
+                            state.galleryVideos[vIdx].url = String(gm.url);
+                            state.galleryVideos[vIdx].sourceType = 'link';
+                        } else if (vIdx === -1) {
+                            state.galleryVideos.unshift({
+                                id: String(gm.id), folder: fld, caption: String(gm.caption || 'Studio Video'),
+                                eventDate: String(gm.eventDate || ''), sourceType: 'link',
+                                url: String(gm.url || ''), createdAt: String(gm.createdAt || '')
+                            });
+                            mergedCount++;
+                        }
+                    } else {
+                        const pIdx = state.galleryPhotos.findIndex((p) => p.id === gm.id);
+                        if (pIdx === -1 && gm.url) {
+                            state.galleryPhotos.unshift({
+                                id: String(gm.id), folder: fld, tag: fld, caption: String(gm.caption || 'AAKAAR Moment'),
+                                eventDate: String(gm.eventDate || ''), src: String(gm.url),
+                                createdAt: String(gm.createdAt || '')
+                            });
+                            mergedCount++;
+                        }
+                    }
+                });
+                if (typeof window.renderSuperGallery === 'function') window.renderSuperGallery();
+            }
+            if (data && Array.isArray(data.practiceVideos)) {
+                if (!Array.isArray(state.practiceVideos)) state.practiceVideos = [];
+                data.practiceVideos.forEach((pv) => {
+                    if (!pv || !pv.id) return;
+                    const pIdx = state.practiceVideos.findIndex((x) => x.id === pv.id);
+                    if (pIdx !== -1 && pv.url && !state.practiceVideos[pIdx].url) {
+                        state.practiceVideos[pIdx].url = String(pv.url);
+                    } else if (pIdx === -1) {
+                        state.practiceVideos.unshift({
+                            id: String(pv.id), style: String(pv.style || 'Contemporary'),
+                            title: String(pv.title || 'Practice Video'), duration: String(pv.duration || ''),
+                            desc: String(pv.desc || ''), steps: String(pv.steps || ''), url: String(pv.url || '')
+                        });
+                        mergedCount++;
+                    }
+                });
+                if (typeof renderHomeVideos === 'function') renderHomeVideos();
+            }
             if (data && Array.isArray(data.madVideos)) {
                 data.madVideos.forEach((cm) => {
                     if (!cm || !cm.id) return;
@@ -19709,10 +19852,487 @@ function testSetup() {
         });
 
         window.renderMadArchive = renderMadArchive;
+        window.aakaarOpenGenericVideo = openMadPlayer;
+        window.aakaarSaveLocalBlob = saveMadBlob;
         window.renderMadCountdown = renderMadCountdown;
         renderMadArchive();
         if (madCountdownInterval) clearInterval(madCountdownInterval);
         madCountdownInterval = setInterval(renderMadCountdown, 1000);
+    })();
+
+    
+    
+    // === SUPER-POWERED STUDIO GALLERY (Unique Folders + Photos & Videos + Direct Admin Controls) ===
+    (function initSuperGalleryModule() {
+        const DEFAULT_FOLDERS = ['Aakaar', 'Celebration', 'Timepass', 'Games'];
+        let activeSuperFolder = 'ALL';
+
+        function ensureGalleryStores() {
+            if (!Array.isArray(state.customGalleryFolders)) state.customGalleryFolders = [...DEFAULT_FOLDERS];
+            DEFAULT_FOLDERS.forEach((f) => {
+                if (!state.customGalleryFolders.some((x) => x.toLowerCase() === f.toLowerCase())) {
+                    state.customGalleryFolders.push(f);
+                }
+            });
+            if (!Array.isArray(state.galleryVideos)) state.galleryVideos = [];
+            if (!Array.isArray(state.galleryPhotos)) state.galleryPhotos = [];
+        }
+
+        function escG(str) {
+            return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function fmtDateShort(ds) {
+            if (!ds) return '';
+            const m = String(ds).match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!m) return String(ds);
+            const mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            return parseInt(m[3], 10) + ' ' + mos[Math.max(0, Math.min(11, parseInt(m[2], 10) - 1))] + ' ' + m[1];
+        }
+
+        function syncGalleryFolderSelect(selectVal) {
+            ensureGalleryStores();
+            const sel = document.getElementById('gal-dir-folder');
+            if (!sel) return;
+            sel.innerHTML = state.customGalleryFolders.map((f) => '<option value="' + escG(f) + '">' + escG(f) + '</option>').join('');
+            if (selectVal) sel.value = selectVal;
+        }
+
+        function renderSuperGallery() {
+            ensureGalleryStores();
+            const isAdminNow = (typeof isVerifiedAdmin === 'function' ? isVerifiedAdmin() : false) || !!adminUnlocked;
+            const admBar = document.getElementById('gal-direct-admin-bar');
+            if (admBar) admBar.classList.toggle('hidden', !isAdminNow);
+            if (!isAdminNow) {
+                document.getElementById('gal-direct-upload-drawer')?.classList.add('hidden');
+                document.getElementById('gal-direct-folder-drawer')?.classList.add('hidden');
+            }
+            syncGalleryFolderSelect();
+
+            const photos = (state.galleryPhotos || []).map((p, i) => ({
+                ...p,
+                _kind: 'photo',
+                _id: p.id || ('GP-' + i),
+                folder: p.folder || p.tag || 'Aakaar'
+            }));
+            const videos = (state.galleryVideos || []).map((v) => ({
+                ...v,
+                _kind: 'video',
+                _id: v.id,
+                folder: v.folder || 'Games'
+            }));
+            const allItems = [...videos, ...photos];
+
+            // Collect all folders (default + custom + any folder present on items)
+            const folderSet = new Map();
+            state.customGalleryFolders.forEach((f) => folderSet.set(f.toLowerCase(), f));
+            allItems.forEach((it) => {
+                if (it.folder && !folderSet.has(it.folder.toLowerCase())) {
+                    folderSet.set(it.folder.toLowerCase(), it.folder);
+                }
+            });
+            const folderList = Array.from(folderSet.values());
+
+            const badge = document.getElementById('home-gallery-count-badge');
+            if (badge) badge.textContent = folderList.length + ' Folders • ' + allItems.length;
+
+            const folderTabs = document.getElementById('home-gallery-folders');
+            if (folderTabs) {
+                let fh = '<button type="button" class="gal-folder-pill' + (activeSuperFolder === 'ALL' ? ' active' : '') + '" data-sg-folder="ALL">All (' + allItems.length + ')</button>';
+                folderList.forEach((fname) => {
+                    const cnt = allItems.filter((it) => it.folder.toLowerCase() === fname.toLowerCase()).length;
+                    const act = activeSuperFolder.toLowerCase() === fname.toLowerCase() ? ' active' : '';
+                    fh += '<button type="button" class="gal-folder-pill' + act + '" data-sg-folder="' + escG(fname) + '">' + escG(fname) + ' (' + cnt + ')</button>';
+                });
+                folderTabs.innerHTML = fh;
+            }
+
+            const filtered = activeSuperFolder === 'ALL'
+                ? allItems
+                : allItems.filter((it) => it.folder.toLowerCase() === activeSuperFolder.toLowerCase());
+
+            const grid = document.getElementById('home-gallery-strip');
+            if (!grid) return;
+            if (!filtered.length) {
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:18px 10px;font-size:0.8rem;color:var(--muted-text);border:1px dashed var(--border-color);">No photos or videos in <strong>' + escG(activeSuperFolder === 'ALL' ? 'Gallery' : activeSuperFolder) + '</strong> yet.' + (isAdminNow ? ' Tap <strong>+ Add Photo / Video</strong> above to upload!' : '') + '</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map((it) => {
+                const dateTag = it.eventDate ? fmtDateShort(it.eventDate) : '';
+                if (it._kind === 'video') {
+                    const ytMatch = String(it.url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{11})/);
+                    const thumbImg = ytMatch ? '<img loading="lazy" src="https://img.youtube.com/vi/' + ytMatch[1] + '/hqdefault.jpg" alt="' + escG(it.caption) + '" style="width:100%;height:100%;object-fit:cover;">' : '';
+                    return '<div class="gal-photo-tile" data-sg-play-vid="' + escG(it._id) + '" style="position:relative;cursor:pointer;background:linear-gradient(135deg,#241e19,#3d2e24);min-height:130px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border:1px solid var(--border-color);">' +
+                        '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">' + thumbImg +
+                            '<div style="position:absolute;width:40px;height:40px;border-radius:50% !important;background:rgba(24,19,16,0.82);border:2px solid #e2b878;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:#fffaf2;margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>' +
+                        '</div>' +
+                        '<span style="position:absolute;top:6px;left:6px;background:#8f5c2c;color:#fffaf2;font-size:0.64rem;font-weight:800;padding:2px 6px;z-index:2;">▶ VIDEO</span>' +
+                        (isAdminNow ? '<button type="button" data-sg-del-vid="' + escG(it._id) + '" style="position:absolute;top:6px;right:6px;z-index:3;background:#991b1b;color:#fff;border:none;font-size:0.65rem;font-weight:800;padding:2px 6px;cursor:pointer;">✕</button>' : '') +
+                        '<div style="position:relative;z-index:2;background:linear-gradient(transparent,rgba(15,12,10,0.88));padding:18px 8px 7px;color:#fffaf2;">' +
+                            '<div style="font-size:0.75rem;font-weight:800;line-height:1.25;">' + escG(it.caption || 'Studio Video') + '</div>' +
+                            '<div style="font-size:0.65rem;color:#e2b878;">' + escG(it.folder) + (dateTag ? ' • ' + escG(dateTag) : '') + '</div>' +
+                        '</div>' +
+                    '</div>';
+                } else {
+                    const src = typeof getGalleryPhotoSrc === 'function' ? getGalleryPhotoSrc(it, 0) : (it.src || it.url || '');
+                    return '<div class="gal-photo-tile" data-sg-open-photo="' + escG(it._id) + '" style="position:relative;cursor:pointer;overflow:hidden;border:1px solid var(--border-color);min-height:130px;background:#f5efe6;">' +
+                        '<img loading="lazy" src="' + escG(src) + '" alt="' + escG(it.caption || 'AAKAAR Moment') + '" style="width:100%;height:100%;object-fit:cover;display:block;">' +
+                        (isAdminNow ? '<button type="button" data-sg-del-photo="' + escG(it._id) + '" style="position:absolute;top:6px;right:6px;z-index:3;background:#991b1b;color:#fff;border:none;font-size:0.65rem;font-weight:800;padding:2px 6px;cursor:pointer;">✕</button>' : '') +
+                        '<div style="position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(15,12,10,0.85));padding:16px 8px 6px;color:#fffaf2;">' +
+                            '<div style="font-size:0.74rem;font-weight:700;line-height:1.2;">' + escG(it.caption || 'AAKAAR Moment') + '</div>' +
+                            '<div style="font-size:0.64rem;color:#e2b878;">' + escG(it.folder) + (dateTag ? ' • ' + escG(dateTag) : '') + '</div>' +
+                        '</div>' +
+                    '</div>';
+                }
+            }).join('');
+        }
+
+        // Toggle Photo vs Video inputs in drawer
+        const typeSel = document.getElementById('gal-dir-type');
+        typeSel?.addEventListener('change', () => {
+            const isVid = typeSel.value === 'video';
+            document.getElementById('gal-dir-photo-wrap')?.classList.toggle('hidden', isVid);
+            const vw = document.getElementById('gal-dir-video-wrap');
+            if (vw) { vw.classList.toggle('hidden', !isVid); vw.style.display = isVid ? 'flex' : 'none'; }
+        });
+
+        // Drawer buttons
+        document.getElementById('gal-toggle-upload-btn')?.addEventListener('click', () => {
+            document.getElementById('gal-direct-folder-drawer')?.classList.add('hidden');
+            document.getElementById('gal-direct-upload-drawer')?.classList.toggle('hidden');
+            syncGalleryFolderSelect(activeSuperFolder !== 'ALL' ? activeSuperFolder : undefined);
+        });
+        document.getElementById('gal-toggle-folder-btn')?.addEventListener('click', () => {
+            document.getElementById('gal-direct-upload-drawer')?.classList.add('hidden');
+            document.getElementById('gal-direct-folder-drawer')?.classList.toggle('hidden');
+        });
+        document.getElementById('gal-close-upload-drawer')?.addEventListener('click', () => {
+            document.getElementById('gal-direct-upload-drawer')?.classList.add('hidden');
+        });
+        document.getElementById('gal-close-folder-drawer')?.addEventListener('click', () => {
+            document.getElementById('gal-direct-folder-drawer')?.classList.add('hidden');
+        });
+
+        // Create New Unique Folder
+        document.getElementById('gal-save-folder-btn')?.addEventListener('click', () => {
+            const inp = document.getElementById('gal-new-folder-name');
+            const name = (inp?.value || '').trim();
+            if (!name) { showToast('Type a unique folder name first.'); return; }
+            ensureGalleryStores();
+            if (!state.customGalleryFolders.some((f) => f.toLowerCase() === name.toLowerCase())) {
+                state.customGalleryFolders.push(name);
+                saveState();
+            }
+            activeSuperFolder = name;
+            if (inp) inp.value = '';
+            document.getElementById('gal-direct-folder-drawer')?.classList.add('hidden');
+            renderSuperGallery();
+            if (window.aakaarShowUploadDone) {
+                window.aakaarShowUploadDone('Folder Created!', '"' + name + '" folder is ready! You can now add photos & videos inside it.');
+            }
+        });
+
+        // Folder tab click
+        document.getElementById('home-gallery-folders')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-sg-folder]');
+            if (!btn) return;
+            activeSuperFolder = btn.getAttribute('data-sg-folder') || 'ALL';
+            renderSuperGallery();
+        });
+
+        // Grid item clicks (Play Video, Open Photo Lightbox, or Admin Delete)
+        document.getElementById('home-gallery-strip')?.addEventListener('click', async (e) => {
+            const delVid = e.target.closest('[data-sg-del-vid]');
+            if (delVid) {
+                e.stopPropagation();
+                const id = delVid.getAttribute('data-sg-del-vid');
+                state.galleryVideos = (state.galleryVideos || []).filter((v) => v.id !== id);
+                saveState();
+                if (typeof postToStudioApi === 'function') postToStudioApi({ action: 'DELETE_GALLERY_MEDIA', id }).catch(() => {});
+                renderSuperGallery();
+                showToast('Video removed from gallery.');
+                return;
+            }
+            const delPh = e.target.closest('[data-sg-del-photo]');
+            if (delPh) {
+                e.stopPropagation();
+                const id = delPh.getAttribute('data-sg-del-photo');
+                state.galleryPhotos = (state.galleryPhotos || []).filter((p, i) => (p.id || ('GP-' + i)) !== id);
+                saveState();
+                if (typeof postToStudioApi === 'function') postToStudioApi({ action: 'DELETE_GALLERY_MEDIA', id }).catch(() => {});
+                renderSuperGallery();
+                showToast('Photo removed from gallery.');
+                return;
+            }
+            const vidTile = e.target.closest('[data-sg-play-vid]');
+            if (vidTile) {
+                const id = vidTile.getAttribute('data-sg-play-vid');
+                const v = (state.galleryVideos || []).find((x) => x.id === id);
+                if (v && typeof window.aakaarOpenGenericVideo === 'function') {
+                    window.aakaarOpenGenericVideo({
+                        id: v.id,
+                        title: v.caption || 'Studio Video',
+                        batch: v.folder || 'Gallery',
+                        eventDate: v.eventDate || '',
+                        createdAt: v.createdAt || '',
+                        sourceType: v.sourceType || 'link',
+                        url: v.url || ''
+                    });
+                }
+                return;
+            }
+            const phTile = e.target.closest('[data-sg-open-photo]');
+            if (phTile) {
+                const id = phTile.getAttribute('data-sg-open-photo');
+                const photos = (state.galleryPhotos || []).map((p, i) => ({ ...p, _id: p.id || ('GP-' + i) }));
+                const idx = photos.findIndex((p) => p._id === id);
+                if (idx !== -1 && typeof openGalleryLightbox === 'function') {
+                    openGalleryLightbox(photos, idx);
+                }
+            }
+        });
+
+        // Direct Photo / Video Upload Form inside Gallery
+        document.getElementById('galDirectUploadForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            ensureGalleryStores();
+            const folder = document.getElementById('gal-dir-folder')?.value || 'Aakaar';
+            const kind = document.getElementById('gal-dir-type')?.value || 'photo';
+            const caption = (document.getElementById('gal-dir-caption')?.value || '').trim();
+            const eventDate = (document.getElementById('gal-dir-date')?.value || '').trim();
+            const subBtn = document.getElementById('gal-dir-submit-btn');
+
+            if (!caption) { showToast('Enter a title or occasion.'); return; }
+
+            if (kind === 'photo') {
+                const files = Array.from(document.getElementById('gal-dir-photo-file')?.files || []);
+                if (!files.length) { showToast('Please select at least 1 photo.'); return; }
+                if (subBtn) { subBtn.disabled = true; subBtn.textContent = 'Uploading Photo(s)...'; }
+                try {
+                    for (const f of files) {
+                        const dataUrl = await new Promise((res, rej) => {
+                            const r = new FileReader();
+                            r.onload = () => res(String(r.result || ''));
+                            r.onerror = () => rej(r.error);
+                            r.readAsDataURL(f);
+                        });
+                        const gpId = 'GP-' + Date.now() + '-' + Math.floor(Math.random() * 999);
+                        const commaIdx = dataUrl.indexOf(',');
+                        const b64Photo = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+                        state.galleryPhotos.unshift({
+                            id: gpId, folder, tag: folder, caption, eventDate, src: dataUrl,
+                            createdAt: new Date().toISOString()
+                        });
+                        if (typeof postToStudioApi === 'function' && state.smsWebhookUrl) {
+                            await postToStudioApi({
+                                action: 'UPLOAD_GALLERY_MEDIA',
+                                id: gpId, kind: 'photo', folder, caption, eventDate,
+                                fileName: f.name || (gpId + '.jpg'),
+                                mimeType: f.type || 'image/jpeg',
+                                fileBase64: b64Photo,
+                                createdAt: new Date().toISOString()
+                            });
+                        }
+                    }
+                    saveState();
+                    activeSuperFolder = folder;
+                    e.target.reset();
+                    document.getElementById('gal-direct-upload-drawer')?.classList.add('hidden');
+                    renderSuperGallery();
+                    if (window.aakaarShowUploadDone) {
+                        window.aakaarShowUploadDone('Photos Uploaded!', files.length + ' photo(s) uploaded to "' + folder + '" folder.');
+                    }
+                } finally {
+                    if (subBtn) { subBtn.disabled = false; subBtn.textContent = 'Upload to Folder ✓'; }
+                }
+            } else {
+                const url = (document.getElementById('gal-dir-video-url')?.value || '').trim();
+                const file = document.getElementById('gal-dir-video-file')?.files?.[0];
+                if (!url && !file) { showToast('Paste a video link OR choose a video file.'); return; }
+                if (subBtn) { subBtn.disabled = true; subBtn.textContent = 'Uploading Video...'; }
+                try {
+                    const id = 'GV-' + Date.now();
+                    if (file) {
+                        const sizeMB = file.size / (1024 * 1024);
+                        if (sizeMB > 38) {
+                            showToast('Video is ' + sizeMB.toFixed(1) + ' MB (max 38 MB for direct upload). Compress or paste a direct link.');
+                            if (subBtn) { subBtn.disabled = false; subBtn.textContent = 'Upload to Folder ✓'; }
+                            return;
+                        }
+                        if (typeof window.aakaarSaveLocalBlob === 'function') await window.aakaarSaveLocalBlob(id, file);
+                        const b64Vid = await new Promise((res, rej) => {
+                            const r = new FileReader();
+                            r.onload = () => { const s = String(r.result || ''); const c = s.indexOf(','); res(c !== -1 ? s.slice(c + 1) : s); };
+                            r.onerror = () => rej(r.error);
+                            r.readAsDataURL(file);
+                        });
+                        if (typeof postToStudioApi === 'function' && state.smsWebhookUrl) {
+                            await postToStudioApi({
+                                action: 'UPLOAD_GALLERY_MEDIA',
+                                id, kind: 'video', folder, caption, eventDate,
+                                fileName: file.name || (id + '.mp4'),
+                                mimeType: file.type || 'video/mp4',
+                                fileBase64: b64Vid,
+                                createdAt: new Date().toISOString()
+                            });
+                        }
+                    } else if (typeof postToStudioApi === 'function' && state.smsWebhookUrl) {
+                        await postToStudioApi({
+                            action: 'UPLOAD_GALLERY_MEDIA',
+                            id, kind: 'video', folder, caption, eventDate,
+                            url, createdAt: new Date().toISOString()
+                        });
+                    }
+                    state.galleryVideos.unshift({
+                        id, folder, caption, eventDate,
+                        sourceType: file ? 'local' : 'link',
+                        url: file ? '' : url,
+                        createdAt: new Date().toISOString()
+                    });
+                    saveState();
+                    activeSuperFolder = folder;
+                    e.target.reset();
+                    document.getElementById('gal-direct-upload-drawer')?.classList.add('hidden');
+                    renderSuperGallery();
+                    if (window.aakaarShowUploadDone) {
+                        window.aakaarShowUploadDone('Video Uploaded!', '"' + caption + '" uploaded to "' + folder + '" folder.');
+                    }
+                } finally {
+                    if (subBtn) { subBtn.disabled = false; subBtn.textContent = 'Upload to Folder ✓'; }
+                }
+            }
+        });
+
+        window.renderSuperGallery = renderSuperGallery;
+        // Re-render gallery whenever Home renders or Admin unlocks
+        setTimeout(renderSuperGallery, 300);
+        setInterval(() => {
+            const isAdm = (typeof isVerifiedAdmin === 'function' ? isVerifiedAdmin() : false) || !!adminUnlocked;
+            const bar = document.getElementById('gal-direct-admin-bar');
+            if (bar && bar.classList.contains('hidden') === isAdm) renderSuperGallery();
+        }, 1200);
+    })();
+
+    
+    // === Practice Video Direct Phone Upload -> AAKAAR Cloud ===
+    (function initPracticeCloudUpload() {
+        const form = document.getElementById('adminVideoForm');
+        if (!form) return;
+        form.addEventListener('submit', async (e) => {
+            const fileEl = document.getElementById('admin-vid-file');
+            const file = fileEl && fileEl.files && fileEl.files[0];
+            if (!file) {
+                // If link-only, also mirror to cloud so all students get it
+                setTimeout(() => {
+                    const latest = (state.practiceVideos || [])[0];
+                    if (latest && latest.url && typeof postToStudioApi === 'function' && state.smsWebhookUrl) {
+                        postToStudioApi({
+                            action: 'UPLOAD_PRACTICE_VIDEO',
+                            id: latest.id || ('PV-' + Date.now()),
+                            style: latest.style || 'Contemporary',
+                            title: latest.title || 'Practice Video',
+                            duration: latest.duration || '',
+                            desc: latest.desc || '',
+                            steps: latest.steps || '',
+                            url: latest.url || ''
+                        }).catch(() => {});
+                    }
+                }, 400);
+                return;
+            }
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const sizeMB = file.size / (1024 * 1024);
+            if (sizeMB > 38) {
+                showToast('Video is ' + sizeMB.toFixed(1) + ' MB (max 38 MB for direct upload). Compress or paste a direct link.');
+                return;
+            }
+            const subBtn = document.getElementById('admin-vid-submit-btn');
+            const style = (document.getElementById('admin-vid-custom-style')?.value || '').trim() || (document.getElementById('admin-vid-style')?.value || 'Contemporary');
+            const title = (document.getElementById('admin-vid-title')?.value || '').trim();
+            const duration = (document.getElementById('admin-vid-duration')?.value || '').trim() || 'Practice';
+            const desc = (document.getElementById('admin-vid-desc')?.value || '').trim();
+            const steps = (document.getElementById('admin-vid-steps')?.value || '').trim();
+            if (!title) { showToast('Enter a video title.'); return; }
+
+            if (subBtn) { subBtn.disabled = true; subBtn.textContent = 'Uploading to AAKAAR Cloud (' + sizeMB.toFixed(1) + ' MB)...'; }
+            try {
+                const pvId = 'PV-' + Date.now();
+                const b64 = await new Promise((res, rej) => {
+                    const r = new FileReader();
+                    r.onload = () => { const s = String(r.result || ''); const c = s.indexOf(','); res(c !== -1 ? s.slice(c + 1) : s); };
+                    r.onerror = () => rej(r.error);
+                    r.readAsDataURL(file);
+                });
+                if (typeof postToStudioApi === 'function' && state.smsWebhookUrl) {
+                    await postToStudioApi({
+                        action: 'UPLOAD_PRACTICE_VIDEO',
+                        id: pvId, style, title, duration, desc, steps,
+                        fileName: file.name || (pvId + '.mp4'),
+                        mimeType: file.type || 'video/mp4',
+                        fileBase64: b64
+                    });
+                }
+                if (typeof window.aakaarSaveLocalBlob === 'function') await window.aakaarSaveLocalBlob(pvId, file);
+                if (!Array.isArray(state.practiceVideos)) state.practiceVideos = [];
+                state.practiceVideos.unshift({ id: pvId, style, title, duration, desc, steps, url: '', localBlobId: pvId });
+                saveState();
+                form.reset();
+                if (typeof renderHomeVideos === 'function') renderHomeVideos();
+                if (typeof renderAdminVideos === 'function') renderAdminVideos();
+                if (window.aakaarShowUploadDone) {
+                    window.aakaarShowUploadDone('Practice Video Uploaded!', '"' + title + '" (' + style + ') is uploaded to AAKAAR Cloud for all students.');
+                }
+                if (typeof syncFromStudioApi === 'function' && state.smsWebhookUrl) {
+                    setTimeout(() => { syncFromStudioApi(true).catch(() => {}); }, 4000);
+                }
+            } finally {
+                if (subBtn) { subBtn.disabled = false; subBtn.textContent = 'Upload & Save Video ✓'; }
+            }
+        }, true);
+    })();
+
+    // === Easy Unique Video Folder Creator ===
+    (function initCustomVideoFolders() {
+        const sel = document.getElementById('admin-vid-style');
+        const inp = document.getElementById('admin-vid-custom-style');
+        const btn = document.getElementById('admin-vid-create-folder-btn');
+        if (!sel) return;
+
+        function syncFolderDropdown(selectValue) {
+            if (!Array.isArray(state.customVideoFolders)) state.customVideoFolders = [];
+            const existing = new Set(Array.from(sel.options).map((o) => o.value.toLowerCase()));
+            state.customVideoFolders.forEach((fname) => {
+                if (fname && !existing.has(fname.toLowerCase())) {
+                    const opt = document.createElement('option');
+                    opt.value = fname;
+                    opt.textContent = fname;
+                    sel.appendChild(opt);
+                    existing.add(fname.toLowerCase());
+                }
+            });
+            if (selectValue) sel.value = selectValue;
+        }
+
+        syncFolderDropdown();
+
+        btn?.addEventListener('click', () => {
+            const name = (inp?.value || '').trim();
+            if (!name) {
+                showToast('First type a unique folder name.');
+                inp?.focus();
+                return;
+            }
+            if (!Array.isArray(state.customVideoFolders)) state.customVideoFolders = [];
+            if (!state.customVideoFolders.some((f) => f.toLowerCase() === name.toLowerCase())) {
+                state.customVideoFolders.push(name);
+                saveState();
+            }
+            syncFolderDropdown(name);
+            if (inp) inp.value = '';
+            showToast(`Folder "${name}" created & selected!`);
+        });
     })();
 
     // === Admin Remote Force-Logout & 3-Month Unpaid Auto-Logout Enforcer ===
