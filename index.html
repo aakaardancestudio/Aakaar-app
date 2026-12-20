@@ -11078,9 +11078,16 @@ document.addEventListener('keydown', function(e) {
     function returnToWelcomeGate() {
         clearPersistentSession();
         activeRole = null;
+        loggedInStudentId = null;
         loggedInFacultyId = null;
         adminUnlocked = false;
+        activeLoginRequest = null;
+        activeRegRequest = null;
         activeFacultyRegRequest = null;
+        document.getElementById('student-dashboard')?.classList.add('hidden');
+        document.getElementById('login-step-2')?.classList.add('hidden');
+        document.getElementById('login-step-1')?.classList.remove('hidden');
+        document.getElementById('studentLoginRequestForm')?.reset();
         lockAdminPanelDom();
         document.getElementById('main-app-shell').classList.add('hidden');
         document.getElementById('main-bottom-nav').classList.add('hidden');
@@ -13066,6 +13073,17 @@ document.addEventListener('keydown', function(e) {
     });
 
     document.getElementById('cp-existing-login-btn').addEventListener('click', () => {
+        clearPersistentSession();
+        loggedInStudentId = null;
+        loggedInFacultyId = null;
+        activeLoginRequest = null;
+        document.getElementById('student-dashboard')?.classList.add('hidden');
+        document.getElementById('login-step-2')?.classList.add('hidden');
+        document.getElementById('login-step-1')?.classList.remove('hidden');
+        const li = document.getElementById('login-identifier');
+        if (li) li.value = '';
+        const lo = document.getElementById('login-otp-input');
+        if (lo) lo.value = '';
         applyRoleAccess('student_auth');
         switchTab('student');
         switchStudentMode('login');
