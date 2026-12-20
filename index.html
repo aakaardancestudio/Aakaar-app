@@ -7027,11 +7027,13 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
 
 
     <!-- ===================== TAB 1: HOME (CLASSES, WORKSHOPS, VIDEOS, BOOKING) ===================== -->
-    <section id="panel-home" class="panel active"><div class="home-search-wrap">
+    <section id="panel-home" class="panel active">
+        <div class="home-search-wrap">
             <span class="home-search-ico" aria-hidden="true"><svg class="ui-svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
             <input type="search" id="home-quick-search" class="home-search-input" placeholder="Search batches, workshops, videos, notices..." autocomplete="off">
             <div id="home-search-results" class="home-search-results hidden"></div>
-        
+        </div>
+
         <div id="admin-home-pulse" class="adm-home-pulse">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
                 <div>
@@ -8607,6 +8609,10 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
 
                 <!-- ADMIN SUB-TAB 2: STUDENTS & MONTHLY FEES -->
                 <div id="admin-sub-students" class="hidden">
+                    <div class="home-search-wrap" style="margin-bottom:10px;">
+                        <span class="home-search-ico" aria-hidden="true"><svg class="ui-svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                        <input type="search" id="student-search" class="home-search-input" placeholder="Search by Student Name, ID, or Mobile..." autocomplete="off">
+                    </div>
                     <div id="admin-revenue-card" class="card-soft" style="margin-bottom:12px;">
                         <div class="list-item-top" style="align-items:center; margin-bottom:8px;">
                             <div>
@@ -8632,9 +8638,6 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                         <div id="admin-rev-batches" class="helper-text" style="margin:0; font-weight:600;"></div>
                     </div>
 
-                    <div class="form-group">
-                        <input type="text" id="student-search" placeholder="Search by Student Name, ID, or Mobile...">
-                    </div>
                     <div id="admin-birthdays-box" style="margin-bottom:10px;"></div>
                                         <!-- ADMIN BUSINESS MINI DASHBOARD -->
                     <div id="admin-biz-dashboard" class="admin-biz-grid">
