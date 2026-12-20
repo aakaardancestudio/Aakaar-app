@@ -7027,7 +7027,11 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
 
 
     <!-- ===================== TAB 1: HOME (CLASSES, WORKSHOPS, VIDEOS, BOOKING) ===================== -->
-    <section id="panel-home" class="panel active">
+    <section id="panel-home" class="panel active"><div class="home-search-wrap">
+            <span class="home-search-ico" aria-hidden="true"><svg class="ui-svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input type="search" id="home-quick-search" class="home-search-input" placeholder="Search batches, workshops, videos, notices..." autocomplete="off">
+            <div id="home-search-results" class="home-search-results hidden"></div>
+        
         <div id="admin-home-pulse" class="adm-home-pulse">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
                 <div>
@@ -7048,10 +7052,6 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
             </div>
         </div>
 
-        <div class="home-search-wrap">
-            <span class="home-search-ico" aria-hidden="true"><svg class="ui-svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-            <input type="search" id="home-quick-search" class="home-search-input" placeholder="Search batches, workshops, videos, notices..." autocomplete="off">
-            <div id="home-search-results" class="home-search-results hidden"></div>
         </div>
 
         
@@ -8271,6 +8271,10 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
     
     <!-- DEDICATED ADMIN PORTAL: STUDENTS DATA & LIFECYCLE HISTORY -->
     <section id="panel-admin-students" class="panel hidden" style="display:none !important;">
+        <div class="home-search-wrap" style="margin-bottom:10px;">
+            <span class="home-search-ico" aria-hidden="true"><svg class="ui-svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input type="search" id="adm-dir-search" class="home-search-input" placeholder="Search student name, ID, or mobile..." autocomplete="off">
+        </div>
         <div class="adm-portal-hero">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
                 <div>
@@ -8307,7 +8311,6 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
         </div>
 
         <div class="card" style="padding:13px;">
-            <input type="text" id="adm-dir-search" placeholder="Search student name, ID, or mobile..." style="margin-bottom:9px;">
 
             <div style="font-size:0.68rem; font-weight:800; color:#7c6f63; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px;">Enrollment Month</div>
             <div id="adm-dir-month-pills" class="adm-pill-row"></div>
