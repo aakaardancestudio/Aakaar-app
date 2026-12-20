@@ -7595,11 +7595,8 @@ html, body {
                 <form id="studentLoginRequestForm">
                     <div class="form-group">
                         <label for="login-identifier">User ID or Mobile Number</label>
-                        <input type="text" id="login-identifier" value="ADS-STU-26-001" required placeholder="e.g. ADS-STU-26-001, ADS-FAC-01, or Mobile">
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:7px; padding:6px 10px; border-radius:10px; background:#f8f3ec; border:1px solid rgba(164,143,118,0.28);">
-                            <span style="font-size:0.74rem; color:#4d4035;">Demo Student ID: <strong>ADS-STU-26-001</strong></span>
-                            <button type="button" id="fill-demo-login-id-btn" class="btn btn-outline btn-sm" style="width:auto; padding:3px 10px; font-size:0.7rem;">Use Demo ID</button>
-                        </div>
+                        <input type="text" id="login-identifier" value="" required placeholder="Enter Student ID or 10-digit Mobile">
+                        
                     </div>
                     <div id="login-api-gate-notice" class="card-soft helper-text" style="margin:0 0 10px; border-color:#f59e0b; background:#fffbeb; color:#92400e;">OTP verification is getting ready. Please check with the studio desk.</div>
                     <button type="submit" id="login-request-otp-btn" class="btn">Request Login OTP from Admin</button>
@@ -8533,7 +8530,7 @@ html, body {
                 <button type="button" id="profile-go-reg-btn" class="btn">Create Profile</button>
                 <button type="button" id="profile-go-login-btn" class="btn btn-outline">Student Login</button>
             </div>
-            <button type="button" id="profile-demo-btn" class="btn btn-outline btn-sm" style="width:100%;">Preview Sample Student Profile</button>
+            <button type="button" id="profile-demo-btn" class="btn btn-outline btn-sm hidden" style="display:none !important;">Preview Sample Student Profile</button>
         </div>
 
         <div id="profile-active-view" class="hidden">
@@ -9820,7 +9817,7 @@ document.addEventListener('keydown', function(e) {
             <div style="width:52px;height:52px;margin:0 auto 10px;border-radius:50% !important;background:#e8f5e9;border:2px solid #2e7d32;display:flex;align-items:center;justify-content:center;color:#2e7d32;">
                 <svg viewBox="0 0 24 24" style="width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2.8;"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
-            <h2 style="margin:0 0 4px; font-size:1.08rem; color:#241e19;">Video Uploaded!</h2>
+            <h2 id="mad-done-title" style="margin:0 0 4px; font-size:1.08rem; color:#241e19;">Uploaded Successfully!</h2>
             <p id="mad-done-summary" style="margin:0 0 12px; font-size:0.8rem; color:#6e5c4f; line-height:1.45;">Your M.A.D performance video is now live for all students.</p>
             <button type="button" id="mad-done-ok-btn" onclick="document.getElementById('mad-upload-done-modal').classList.add('hidden');" class="btn" style="width:100%;">Done ✓</button>
         </div>
@@ -9904,46 +9901,7 @@ document.addEventListener('keydown', function(e) {
             { tag: 'Weekend Intensive', title: 'Contemporary Flow Workshop', desc: 'Special 2-hour floorwork & musicality session with Kishor Sir. Limited 15 spots.', cta: 'View Workshops', actionTab: 'home' },
             { tag: 'QR Attendance', title: 'Smart Digital ID & Fee Tracker', desc: 'Check in with your QR pass, track monthly fees, and receive instant studio updates.', cta: 'Student Login', actionTab: 'student' }
         ],
-        students: [
-            {
-                id: 'ADS-STU-26-001',
-                name: 'Aarav Patil',
-                age: '11',
-                phone: '9822001122',
-                email: 'aarav.patil@example.com',
-                photo: '',
-                profilePercent: 86,
-                style: 'Contemporary',
-                batch: 'Kids (6:00 PM – 7:00 PM)',
-                joined: 'Nov 2026',
-                monthlyFee: 1500,
-                feeStatus: 'Paid',
-                paymentMode: 'UPI',
-                receiptNo: 'AKR-REC-101',
-                paymentRequest: null,
-                attendancePresent: 10,
-                attendanceTotal: 12
-            },
-            {
-                id: 'ADS-STU-26-002',
-                name: 'Sneha Kulkarni',
-                age: '29',
-                phone: '9765443322',
-                email: 'sneha.k@example.com',
-                photo: '',
-                profilePercent: 86,
-                style: 'Bollywood',
-                batch: 'Ladies (7:00 PM – 8:00 PM)',
-                joined: 'Nov 2026',
-                monthlyFee: 1500,
-                feeStatus: 'Pending',
-                paymentMode: '—',
-                receiptNo: '—',
-                paymentRequest: { mode: 'Cash', requestedAt: 'Today' },
-                attendancePresent: 9,
-                attendanceTotal: 12
-            }
-        ],
+        students: [],
         faculty: [
             { id: 'ADS-FAC-01', name: 'Kishor Dolas (Founder & Admin)', phone: 'Admin Verified', batch: 'All MWF Batches' }
         ],
@@ -9955,13 +9913,11 @@ document.addEventListener('keydown', function(e) {
             { id: 'N-1', title: 'December Fee Reminder', body: 'Kindly clear Dec 2026 monthly fees by the 10th via UPI or Cash approval in the app.', time: 'Today' },
             { id: 'N-2', title: 'Regular MWF Classes Active', body: 'All three batches (Kids 6 PM, Ladies 7 PM, Advanced 8 PM) are running on schedule.', time: 'Yesterday' }
         ],
-        bookings: [
-            { id: 'BK-01', name: 'Rohan Deshmukh', date: '2026-12-14', service: 'Wedding / Sangeet Choreography', status: 'Pending' }
-        ],
+        bookings: [],
         pendingOtps: [],
         madVideos: [],
         madNextEvent: { title: "M.A.D — Monthly Annual Day", date: "", time: "17:00", venue: "AAKAAR Dance Studio • Karve Nagar, Pune" },
-        nextStudentSeq: 3,
+        nextStudentSeq: 1,
         nextFacultySeq: 2
     };
 
@@ -9977,6 +9933,22 @@ document.addEventListener('keydown', function(e) {
     let bannerIndex = 0;
 
     function ensureStateDefaults(obj) {
+        try {
+            if (!localStorage.getItem('aakaar_prod_clean_v2')) {
+                const demoPhones = new Set(['9822001122', '9765443322']);
+                const demoNames = new Set(['aarav patil', 'sneha kulkarni']);
+                if (Array.isArray(obj.students)) {
+                    obj.students = obj.students.filter((s) => s && !demoPhones.has(String(s.phone || '').replace(/\D/g, '').slice(-10)) && !demoNames.has(String(s.name || '').trim().toLowerCase()));
+                }
+                if (Array.isArray(obj.bookings)) {
+                    obj.bookings = obj.bookings.filter((b) => b && String(b.name || '').trim().toLowerCase() !== 'rohan deshmukh');
+                }
+                obj.pendingOtps = [];
+                if (!obj.students || obj.students.length === 0) obj.nextStudentSeq = 1;
+                localStorage.setItem('aakaar_prod_clean_v2', '1');
+            }
+        } catch (e) {}
+
         if (!Array.isArray(obj.madVideos)) obj.madVideos = [];
         if (!obj.madNextEvent || typeof obj.madNextEvent !== 'object') obj.madNextEvent = { title: 'M.A.D — Monthly Annual Day', date: '', time: '17:00', venue: 'AAKAAR Dance Studio • Karve Nagar, Pune' };
         if (!obj.smsWebhookUrl || !String(obj.smsWebhookUrl).trim().startsWith('https://') || (String(obj.smsWebhookUrl).trim() === 'https://script.google.com/macros/s/AKfycbx6LZR-XGyrp0RlM6-059-chEeMrYc3n39QRBBn8aN0YhN-BnDkUvwDYB6Bxm8DFjfA/exec' || String(obj.smsWebhookUrl).trim() === 'https://script.google.com/macros/s/AKfycbxVckNvog2NNI1PS3trENGfPyj5bR6WODdWv4C5YlfVquHYCXTwIUtdYx6I1gQjscY_/exec')) {
@@ -12883,6 +12855,7 @@ document.addEventListener('keydown', function(e) {
                 saveState();
                 renderFounderPhoto();
                 showToast('Choreographer photo updated!');
+            if (window.aakaarShowUploadDone) window.aakaarShowUploadDone('Photo Uploaded!', 'Choreographer profile photo has been uploaded and saved.');
             });
             inputEl.value = '';
         };
@@ -14208,6 +14181,7 @@ document.addEventListener('keydown', function(e) {
         renderHomeSocialHub();
         e.target.reset();
         showToast(`${platform} reel published inside Aakaar!`);
+            if (window.aakaarShowUploadDone) window.aakaarShowUploadDone('Reel Uploaded!', `Your ${platform} reel is confirmed and now live inside AAKAAR.`);
     });
 
     document.getElementById('admin-social-reels-manage')?.addEventListener('click', (e) => {
@@ -14319,6 +14293,7 @@ document.addEventListener('keydown', function(e) {
             document.getElementById('adminGalleryForm').reset();
             document.getElementById('admin-gal-new-folder')?.classList.add('hidden');
             showToast(`${count} photo(s) added to "${folder}" folder!`);
+            if (window.aakaarShowUploadDone) window.aakaarShowUploadDone('Photos Uploaded!', `${count} photo(s) uploaded and saved in the "${folder}" gallery folder.`);
         };
 
         ensureProStudioDefaults();
@@ -14368,6 +14343,7 @@ document.addEventListener('keydown', function(e) {
             renderStudentPracticeReels(getActiveStudentForTabs());
             document.getElementById('adminReelForm').reset();
             showToast('Practice video added to Choreography Vault!');
+            if (window.aakaarShowUploadDone) window.aakaarShowUploadDone('Showcase Video Uploaded!', 'Your video has been uploaded and saved in the Choreography Vault.');
         };
         if (vidFile) {
             try {
@@ -15688,6 +15664,7 @@ document.addEventListener('keydown', function(e) {
                     target.steps = steps;
                 }
                 showToast(`Updated "${title}" (${style})!`);
+            if (window.aakaarShowUploadDone) window.aakaarShowUploadDone('Practice Video Updated!', `"${title}" (${style}) has been saved and is live in the Practice Video Library.`);
             } else {
                 state.videos.unshift({
                     id: 'vid-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
@@ -15699,6 +15676,7 @@ document.addEventListener('keydown', function(e) {
                     steps
                 });
                 showToast(`Added "${title}" to ${style} Library!`);
+            if (window.aakaarShowUploadDone) window.aakaarShowUploadDone('Practice Video Uploaded!', `"${title}" has been uploaded to the ${style} Practice Library.`);
             }
             saveState();
             adminVideoForm.reset();
@@ -19203,14 +19181,22 @@ function testSetup() {
             }
         }
 
-                function showMadUploadDoneModal(rec, isCloudFile) {
+                function aakaarShowUploadDone(heading, summaryText) {
             const modal = document.getElementById('mad-upload-done-modal');
+            const titleEl = document.getElementById('mad-done-title');
             const sum = document.getElementById('mad-done-summary');
-            if (sum) {
-                const evDt = rec.eventDate ? formatFullDateLabel(rec.eventDate) : (rec.monthLabel || '');
-                sum.textContent = '"' + rec.title + '" (' + rec.batch + ' • ' + evDt + ') has been uploaded to AAKAAR Cloud and is now visible to all students.';
-            }
+            if (titleEl) titleEl.textContent = heading || 'Uploaded Successfully!';
+            if (sum) sum.textContent = summaryText || 'Your upload is confirmed and saved in the AAKAAR App.';
             if (modal) modal.classList.remove('hidden');
+        }
+        window.aakaarShowUploadDone = aakaarShowUploadDone;
+
+        function showMadUploadDoneModal(rec, isCloudFile) {
+            const evDt = rec.eventDate ? formatFullDateLabel(rec.eventDate) : (rec.monthLabel || '');
+            aakaarShowUploadDone(
+                'Video Uploaded!',
+                '"' + rec.title + '" (' + rec.batch + ' • ' + evDt + ') has been uploaded to AAKAAR Cloud and is now visible to all students.'
+            );
         }
 
         function closeMadPlayer() {
