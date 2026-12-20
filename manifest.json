@@ -1,0 +1,19 @@
+{
+  "name": "AAKAAR Dance Studio",
+  "short_name": "Aakaar",
+  "description": "Official Student, Faculty & Admin App for AAKAAR Dance Studio, Karve Nagar, Pune.",
+  "start_url": "/Aakaar-app/index.html",
+  "scope": "/Aakaar-app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f1e9",
+  "theme_color": "#241e19",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

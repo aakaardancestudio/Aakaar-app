@@ -1,0 +1,39 @@
+{
+  "packageId": "com.aakaardancestudio.app",
+  "host": "aakaardancestudio.github.io",
+  "name": "AAKAAR Dance Studio",
+  "launcherName": "Aakaar",
+  "display": "standalone",
+  "themeColor": "#241e19",
+  "themeColorDark": "#241e19",
+  "navigationColor": "#241e19",
+  "navigationColorDark": "#241e19",
+  "navigationDividerColor": "#241e19",
+  "navigationDividerColorDark": "#241e19",
+  "backgroundColor": "#f6f1e9",
+  "enableNotifications": true,
+  "startUrl": "/Aakaar-app/index.html",
+  "iconUrl": "https://aakaardancestudio.github.io/Aakaar-app/icon-512.png",
+  "maskableIconUrl": "https://aakaardancestudio.github.io/Aakaar-app/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "aakaar"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://aakaardancestudio.github.io/Aakaar-app/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://aakaardancestudio.github.io/Aakaar-app/",
+  "minSdkVersion": 21,
+  "orientation": "portrait"
+}
