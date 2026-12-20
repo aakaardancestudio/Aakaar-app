@@ -7363,10 +7363,10 @@ html, body {
                 <input type="text" id="mad-dir-performers" placeholder="Performers / Note (optional, e.g. Aarav, Riya &amp; Kids Group)">
                 <input type="url" id="mad-dir-url" placeholder="YouTube / Google Drive / MP4 Link (Best for all students)">
                 <div>
-                    <label for="mad-dir-file" style="font-size:0.72rem;">Or Upload Video File From Device (IndexedDB • Zero Hang)</label>
+                    <label for="mad-dir-file" style="font-size:0.72rem;">Upload Video From iPhone / Gallery (Auto-Uploads to AAKAAR Cloud for All Students)</label>
                     <input type="file" id="mad-dir-file" accept="video/*" style="font-size:0.78rem;">
                 </div>
-                <button type="submit" id="mad-dir-submit-btn" class="btn btn-sm">Publish M.A.D Performance</button>
+                <button type="submit" id="mad-dir-submit-btn" class="btn btn-sm">Upload &amp; Publish Video</button>
             </form>
         </div>
 
@@ -8222,7 +8222,7 @@ html, body {
                                 <div style="font-size:0.72rem; color:#a8a29e;">TELL THIS OTP TO STUDENT</div>
                                 <div id="decoded-otp-digits" class="otp-digits">000000</div>
                             </div>
-                            <a id="decoded-sms-reply" href="#" class="btn btn-sms btn-sm">Send SMS OTP</a>
+                            <a id="decoded-sms-reply" href="#" class="btn btn-sms btn-sm">Send OTP via SMS</a>
                         </div>
                     </div>
                     <h3>Live Incoming Requests (This Device)</h3>
@@ -8463,10 +8463,10 @@ html, body {
                             <input type="text" id="admin-mad-performers" placeholder="Performers / Note (optional, e.g. Group Performance • Karve Nagar)">
                             <input type="url" id="admin-mad-url" placeholder="YouTube / Google Drive / MP4 Link (Recommended for all students)">
                             <div>
-                                <label for="admin-mad-file" style="font-size:0.74rem;">Or Upload Video From Device (Stored in IndexedDB • Zero Hang)</label>
+                                <label for="admin-mad-file" style="font-size:0.74rem;">Upload Video From iPhone / Gallery (Auto-Uploads to AAKAAR Cloud for All Students)</label>
                                 <input type="file" id="admin-mad-file" accept="video/*" style="font-size:0.78rem;">
                             </div>
-                            <button type="submit" id="admin-mad-submit-btn" class="btn btn-sm">Save M.A.D Performance Video</button>
+                            <button type="submit" id="admin-mad-submit-btn" class="btn btn-sm">Upload &amp; Publish Video</button>
                         </form>
                         <div id="admin-mad-list" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;"></div>
                     </div>
@@ -9815,6 +9815,17 @@ document.addEventListener('keydown', function(e) {
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<div id="mad-upload-done-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index:10060;" onclick="if(event.target===this) this.classList.add('hidden');">
+        <div class="celebration-modal" style="text-align:center; max-width:340px;">
+            <div style="width:52px;height:52px;margin:0 auto 10px;border-radius:50% !important;background:#e8f5e9;border:2px solid #2e7d32;display:flex;align-items:center;justify-content:center;color:#2e7d32;">
+                <svg viewBox="0 0 24 24" style="width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2.8;"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h2 style="margin:0 0 4px; font-size:1.08rem; color:#241e19;">Video Uploaded!</h2>
+            <p id="mad-done-summary" style="margin:0 0 12px; font-size:0.8rem; color:#6e5c4f; line-height:1.45;">Your M.A.D performance video is now live for all students.</p>
+            <button type="button" id="mad-done-ok-btn" onclick="document.getElementById('mad-upload-done-modal').classList.add('hidden');" class="btn" style="width:100%;">Done ✓</button>
+        </div>
+    </div>
+
 <div id="mad-player-modal" class="hidden" role="dialog" aria-modal="true" aria-label="M.A.D Performance Player" onclick="if(event.target===this && window.aakaarCloseMadPlayer) window.aakaarCloseMadPlayer();">
         <div class="mad-player-top" style="position:relative; z-index:10005; flex-shrink:0;">
             <div style="min-width:0; flex:1;">
@@ -9830,7 +9841,7 @@ document.addEventListener('keydown', function(e) {
 (function () {
     const PRISTINE_INDEX_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     const ADMIN_SMS_NUMBER = '8010015600';
-    const PERMANENT_STUDIO_API_URL = 'https://script.google.com/macros/s/AKfycbxVckNvog2NNI1PS3trENGfPyj5bR6WODdWv4C5YlfVquHYCXTwIUtdYx6I1gQjscY_/exec';
+    const PERMANENT_STUDIO_API_URL = 'https://script.google.com/macros/s/AKfycbws6I_P9x_b1IZUwHRCBKzOZ9-iBwvlkmOlI3UOHTyw8_h5iysDbzfPzevwzqKRkETa/exec';
     const STUDIO_EMAIL = 'aakaardancestudio@gmail.com';
     function hashAdminPin(pin) {
         const s = 'AAKAAR-PIN-SALT-2026::' + String(pin || '').trim();
@@ -9846,9 +9857,10 @@ document.addEventListener('keydown', function(e) {
     const DEFAULT_ADMIN_PIN_HASHES = [hashAdminPin('5600'), hashAdminPin('1512')];
 
     function buildSmsHref(phone, message) {
-        const cleanPhone = String(phone || '').replace(/\D/g, '');
+        const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
         const encoded = encodeURIComponent(message || '');
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
+        const ua = navigator.userAgent || '';
+        const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         return `sms:+91${cleanPhone}${isIOS ? '&' : '?'}body=${encoded}`;
     }
     const STUDIO_SECRET_SALT = 'AAKAAR-8010015600-PUNE-2026';
@@ -9967,7 +9979,7 @@ document.addEventListener('keydown', function(e) {
     function ensureStateDefaults(obj) {
         if (!Array.isArray(obj.madVideos)) obj.madVideos = [];
         if (!obj.madNextEvent || typeof obj.madNextEvent !== 'object') obj.madNextEvent = { title: 'M.A.D — Monthly Annual Day', date: '', time: '17:00', venue: 'AAKAAR Dance Studio • Karve Nagar, Pune' };
-        if (!obj.smsWebhookUrl || !String(obj.smsWebhookUrl).trim().startsWith('https://') || String(obj.smsWebhookUrl).trim() === 'https://script.google.com/macros/s/AKfycbx6LZR-XGyrp0RlM6-059-chEeMrYc3n39QRBBn8aN0YhN-BnDkUvwDYB6Bxm8DFjfA/exec') {
+        if (!obj.smsWebhookUrl || !String(obj.smsWebhookUrl).trim().startsWith('https://') || (String(obj.smsWebhookUrl).trim() === 'https://script.google.com/macros/s/AKfycbx6LZR-XGyrp0RlM6-059-chEeMrYc3n39QRBBn8aN0YhN-BnDkUvwDYB6Bxm8DFjfA/exec' || String(obj.smsWebhookUrl).trim() === 'https://script.google.com/macros/s/AKfycbxVckNvog2NNI1PS3trENGfPyj5bR6WODdWv4C5YlfVquHYCXTwIUtdYx6I1gQjscY_/exec')) {
             obj.smsWebhookUrl = PERMANENT_STUDIO_API_URL;
         }
         if (!Array.isArray(obj.videos)) obj.videos = JSON.parse(JSON.stringify(VIDEO_LIBRARY));
@@ -12162,7 +12174,7 @@ document.addEventListener('keydown', function(e) {
         const replyMsg = encodeURIComponent(
             `Hello! Your Aakaar Dance Studio verification OTP for ${code} is: ${otp}\nEnter this OTP in the app to activate your Student ID.`
         );
-        document.getElementById('decoded-sms-reply').href = buildSmsHref(phone, `Hello! Your Aakaar Dance Studio verification OTP for ${code} is: ${otp}\nEnter this OTP in the app to activate your Student ID.`);
+        document.getElementById('decoded-sms-reply').href = buildSmsHref(phone, `AAKAAR Dance Studio: Your official 6-digit verification OTP is ${otp}. Enter this OTP in the AAKAAR App to complete your login. Do not share this code.`);
         document.getElementById('decoded-otp-result').classList.remove('hidden');
         showToast(`OTP generated for ${code}!`);
     });
@@ -12204,7 +12216,7 @@ document.addEventListener('keydown', function(e) {
         }
         container.innerHTML = state.pendingOtps.map((req) => {
             const label = req.type === 'NEW_STUDENT' ? 'New Student' : (req.type === 'NEW_FACULTY' ? 'New Faculty' : (req.type === 'FACULTY_LOGIN' ? 'Faculty Login' : 'Student Login'));
-            const smsReplyHref = buildSmsHref(req.phone, `Hello ${req.name}, your Aakaar Dance Studio 6-digit SMS OTP (${req.reqCode}) is: ${req.otp}`);
+            const smsReplyHref = buildSmsHref(req.phone, `AAKAAR Dance Studio: Hello ${req.name}, your official 6-digit verification OTP is ${req.otp}. Enter this OTP in the AAKAAR App to complete your login. Do not share this code.`);
             return `
                 <div class="list-item">
                     <div class="list-item-top">
@@ -12223,7 +12235,7 @@ document.addEventListener('keydown', function(e) {
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
                             <button type="button" class="btn btn-outline btn-sm copy-otp-btn" data-otp="${escapeHtml(req.otp)}" style="background:#fcfbf9; color:#000;">Copy</button>
                             <button type="button" class="btn btn-sm copy-return-otp-btn" data-otp="${escapeHtml(req.otp)}">Copy &amp; Return</button>
-                            <a href="${smsReplyHref}" class="btn btn-sms btn-sm">Send SMS OTP</a>
+                            <a href="${smsReplyHref}" class="btn btn-sms btn-sm">Send OTP via SMS</a>
                         </div>
                     </div>
                 </div>
@@ -15353,7 +15365,10 @@ document.addEventListener('keydown', function(e) {
                 data.madVideos.forEach((cm) => {
                     if (!cm || !cm.id) return;
                     const idx = state.madVideos.findIndex((m) => m.id === cm.id);
-                    if (idx === -1) {
+                    if (idx !== -1 && cm.url && !state.madVideos[idx].url) {
+                        state.madVideos[idx].url = String(cm.url);
+                        state.madVideos[idx].sourceType = 'link';
+                    } else if (idx === -1) {
                         state.madVideos.unshift({
                             id: String(cm.id),
                             title: String(cm.title || 'M.A.D Performance'),
@@ -19023,6 +19038,49 @@ function testSetup() {
             } catch (e) { return false; }
         }
 
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const res = String(reader.result || '');
+                    const comma = res.indexOf(',');
+                    resolve(comma !== -1 ? res.slice(comma + 1) : res);
+                };
+                reader.onerror = () => reject(reader.error || new Error('File read failed'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function uploadMadFileToCloud(file, rec, btnEl) {
+            const maxMB = 35;
+            const sizeMB = file.size / (1024 * 1024);
+            if (sizeMB > maxMB) {
+                showToast('Video is ' + sizeMB.toFixed(1) + ' MB (max 35 MB for 1-tap upload). Record in 1080p/720p or paste a Drive link.');
+                return false;
+            }
+            if (btnEl) btnEl.textContent = 'Uploading to Cloud (' + sizeMB.toFixed(1) + ' MB)...';
+            const b64 = await readFileAsBase64(file);
+            if (typeof postToStudioApi === 'function' && state.smsWebhookUrl) {
+                await postToStudioApi({
+                    action: 'UPLOAD_MAD_VIDEO_FILE',
+                    id: rec.id,
+                    title: rec.title,
+                    eventDate: rec.eventDate,
+                    monthKey: rec.monthKey,
+                    monthLabel: rec.monthLabel,
+                    batch: rec.batch,
+                    achievement: rec.achievement || '',
+                    performers: rec.performers || '',
+                    createdAt: rec.createdAt,
+                    fileName: file.name || (rec.id + '.mp4'),
+                    mimeType: file.type || 'video/mp4',
+                    fileBase64: b64
+                });
+                return true;
+            }
+            return false;
+        }
+
         function formatMonthKeyLabel(monthKey) {
             if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || 'Archive';
             const parts = monthKey.split('-');
@@ -19143,6 +19201,16 @@ function testSetup() {
                 homePill.textContent = 'Next M.A.D: ' + dateNice + ' • ' + days + 'd ' + hours + 'h left';
                 homePill.classList.remove('hidden');
             }
+        }
+
+                function showMadUploadDoneModal(rec, isCloudFile) {
+            const modal = document.getElementById('mad-upload-done-modal');
+            const sum = document.getElementById('mad-done-summary');
+            if (sum) {
+                const evDt = rec.eventDate ? formatFullDateLabel(rec.eventDate) : (rec.monthLabel || '');
+                sum.textContent = '"' + rec.title + '" (' + rec.batch + ' • ' + evDt + ') has been uploaded to AAKAAR Cloud and is now visible to all students.';
+            }
+            if (modal) modal.classList.remove('hidden');
         }
 
         function closeMadPlayer() {
@@ -19444,8 +19512,13 @@ function testSetup() {
                 };
                 if (file) {
                     await saveMadBlob(id, file);
+                    const cloudOk = await uploadMadFileToCloud(file, rec, submitBtn);
+                    if (!cloudOk) {
+                        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Upload & Publish Video'; }
+                        return;
+                    }
                 } else if (typeof postToStudioApi === 'function') {
-                    postToStudioApi({ action: 'SAVE_MAD_VIDEO', ...rec }).catch(() => {});
+                    await postToStudioApi({ action: 'SAVE_MAD_VIDEO', ...rec });
                 }
                 if (!Array.isArray(state.madVideos)) state.madVideos = [];
                 state.madVideos.unshift(rec);
@@ -19454,11 +19527,14 @@ function testSetup() {
                 if (dirEvDateInput) dirEvDateInput.value = eventDate;
                 document.getElementById('mad-direct-upload-drawer')?.classList.add('hidden');
                 renderMadArchive();
-                showToast(file ? 'M.A.D video published (IndexedDB • Zero Lag)!' : 'M.A.D video published & synced to Cloud!');
+                showMadUploadDoneModal(rec, !!file);
+                if (typeof syncFromStudioApi === 'function' && state.smsWebhookUrl) {
+                    setTimeout(() => { syncFromStudioApi(true).then(() => renderMadArchive()).catch(() => {}); }, 4000);
+                }
             } catch (err) {
                 showToast('Could not save video. Try a YouTube/Drive link for large files.');
             } finally {
-                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Publish M.A.D Performance'; }
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Upload & Publish Video'; }
             }
         });
 
@@ -19536,8 +19612,13 @@ function testSetup() {
                 };
                 if (file) {
                     await saveMadBlob(id, file);
+                    const cloudOk = await uploadMadFileToCloud(file, rec, submitBtn);
+                    if (!cloudOk) {
+                        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Upload & Publish Video'; }
+                        return;
+                    }
                 } else if (typeof postToStudioApi === 'function') {
-                    postToStudioApi({ action: 'SAVE_MAD_VIDEO', ...rec }).catch(() => {});
+                    await postToStudioApi({ action: 'SAVE_MAD_VIDEO', ...rec });
                 }
                 if (!Array.isArray(state.madVideos)) state.madVideos = [];
                 state.madVideos.unshift(rec);
@@ -19545,11 +19626,14 @@ function testSetup() {
                 e.target.reset();
                 if (evDateInput) evDateInput.value = eventDate;
                 renderMadArchive();
-                showToast(file ? 'M.A.D video saved with Date Stamp (IndexedDB)!' : 'M.A.D video saved with Date Stamp & synced to Cloud!');
+                showMadUploadDoneModal(rec, !!file);
+                if (typeof syncFromStudioApi === 'function' && state.smsWebhookUrl) {
+                    setTimeout(() => { syncFromStudioApi(true).then(() => renderMadArchive()).catch(() => {}); }, 4000);
+                }
             } catch (err) {
                 showToast('Could not save video. Try a YouTube/Drive link for large files.');
             } finally {
-                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Save M.A.D Performance Video'; }
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Upload & Publish Video'; }
             }
         });
 
