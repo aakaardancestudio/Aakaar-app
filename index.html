@@ -13065,7 +13065,11 @@ document.addEventListener('keydown', function(e) {
     }
 
     document.getElementById('admin-return-student-btn')?.addEventListener('click', () => {
-        returnFromAdminToStudent('home');
+        adminUnlocked = false;
+        document.getElementById('admin-workspace')?.classList.add('hidden');
+        document.getElementById('admin-lock-screen')?.classList.remove('hidden');
+        returnToWelcomeGate();
+        showToast('Logged out of Admin.');
     });
 
     document.getElementById('admin-back-welcome-btn').addEventListener('click', () => {
@@ -13140,6 +13144,15 @@ document.addEventListener('keydown', function(e) {
     });
 
     document.getElementById('cp-choose-student').addEventListener('click', () => {
+        clearPersistentSession();
+        loggedInStudentId = null;
+        loggedInFacultyId = null;
+        adminUnlocked = false;
+        activeRegRequest = null;
+        activeLoginRequest = null;
+        document.getElementById('student-dashboard')?.classList.add('hidden');
+        document.getElementById('reg-step-2')?.classList.add('hidden');
+        document.getElementById('reg-step-1')?.classList.remove('hidden');
         applyRoleAccess('student_auth');
         switchTab('student');
         switchStudentMode('register');
@@ -20771,6 +20784,9 @@ function testSetup() {
 
 
 
+
+    window.switchTab = switchTab;
+    window.returnToWelcomeGate = returnToWelcomeGate;
 })();
 
     // === DEDICATED ADMIN & FACULTY PORTALS ENGINE ===
