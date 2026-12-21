@@ -7012,6 +7012,86 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
 .qr-rc-bl { bottom: -2px; left: -2px; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; }
 .qr-rc-br { bottom: -2px; right: -2px; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
 
+
+/* === RA.ONE-STYLE ROBOTIC 3D QR POP-OUT HOLOGRAM & PRESENT DONE POPUP === */
+@keyframes qrHoloPopOut {
+    0%   { opacity: 0; transform: perspective(520px) translateZ(0px) scale(0.76) rotateX(14deg); filter: drop-shadow(0 0 0px #22c55e); }
+    30%  { opacity: 1; transform: perspective(520px) translateZ(55px) scale(1.16) rotateX(-6deg); filter: drop-shadow(0 0 18px rgba(34,197,94,0.95)); }
+    60%  { opacity: 1; transform: perspective(520px) translateZ(38px) scale(1.06) rotateX(3deg); filter: drop-shadow(0 0 26px rgba(56,189,248,0.9)); }
+    100% { opacity: 0.96; transform: perspective(520px) translateZ(65px) scale(1.22) rotateX(0deg); filter: drop-shadow(0 0 32px rgba(34,197,94,1)); }
+}
+@keyframes qrHoloGridPulse {
+    0%, 100% { opacity: 0.35; background-position: 0 0; }
+    50%      { opacity: 0.85; background-position: 0 16px; }
+}
+@keyframes qrDonePop {
+    0%   { opacity: 0; transform: scale(0.75) translateY(16px); }
+    65%  { opacity: 1; transform: scale(1.04) translateY(-2px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+#qr-robo-holo-layer {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(16,185,129,0.22) 0%, rgba(15,23,42,0.72) 100%);
+    pointer-events: none;
+    z-index: 6;
+}
+#qr-robo-holo-layer.active {
+    display: flex;
+}
+#qr-robo-holo-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(34,197,94,0.28) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,197,94,0.28) 1px, transparent 1px);
+    background-size: 16px 16px;
+    animation: qrHoloGridPulse 0.45s linear infinite;
+}
+#qr-robo-holo-qr {
+    position: relative;
+    width: 68%;
+    height: 68%;
+    background: rgba(255,255,255,0.92);
+    border: 2px solid #22c55e;
+    border-radius: 10px;
+    padding: 6px;
+    animation: qrHoloPopOut 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 2;
+}
+#qr-robo-holo-qr svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+#qr-present-done-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(16, 13, 10, 0.62);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+#qr-present-done-overlay.hidden { display: none !important; }
+.qr-present-done-card {
+    background: #faf7f2;
+    border: 2px solid #22c55e;
+    border-radius: 18px;
+    padding: 24px 26px;
+    text-align: center;
+    max-width: 310px;
+    width: 100%;
+    box-shadow: 0 22px 54px rgba(0,0,0,0.42), 0 0 28px rgba(34,197,94,0.28);
+    animation: qrDonePop 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 </style>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
 </head>
@@ -10173,11 +10253,24 @@ document.addEventListener('keydown', function(e) {
                 <span class="qr-robo-corner qr-rc-br"></span>
                 <div class="qr-scan-beam"></div>
             </div>
+            <div id="qr-robo-holo-layer">
+                <div id="qr-robo-holo-grid"></div>
+                <div id="qr-robo-holo-qr"></div>
+            </div>
         </div>
         <div id="qr-last-scanned-badge" class="hidden" style="background:#dcfce7; color:#166534; font-weight:800; font-size:0.8rem; padding:8px 10px; border-radius:8px; text-align:center; margin-bottom:10px;"></div>
         <button type="button" id="qr-scanner-close-btn" class="btn btn-outline btn-sm" style="width:100%;">Close Scanner</button>
     </div>
 </div>
+<div id="qr-present-done-overlay" class="hidden" role="status" aria-live="polite">
+    <div class="qr-present-done-card">
+        <div style="width:58px; height:58px; margin:0 auto 12px; border-radius:50%; background:#dcfce7; border:2px solid #22c55e; display:flex; align-items:center; justify-content:center; color:#15803d; font-size:1.75rem; font-weight:900;">✓</div>
+        <div style="font-size:0.72rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:#15803d; margin-bottom:4px;">Attendance Verified</div>
+        <div style="font-size:1.25rem; font-weight:900; color:#241e19; margin-bottom:4px;">Present Done ✓</div>
+        <div id="qr-present-done-name" style="font-size:0.9rem; font-weight:700; color:#6b5c4d;">Student Name</div>
+    </div>
+</div>
+
 
 
 <!-- IN-APP SAFE IMAGE PREVIEW & DOWNLOAD MODAL (PREVENTS WEBVIEW RELOAD) -->
@@ -17076,28 +17169,87 @@ function testSetup() {
                 }
                 lastScannedVal = cleaned;
                 lastScannedAt = now;
+                // Robotic Ra.One synth scan-lock sound + Ting! chime (Web Audio API)
+                const playRoboScanLockSound = () => {
+                    try {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (!AC) return;
+                        const ctx = new AC();
+                        const t0 = ctx.currentTime;
+                        // Robotic rising sweep (zoom-zoom-lock)
+                        [220, 340, 520].forEach((freq, idx) => {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'sawtooth';
+                            osc.frequency.setValueAtTime(freq, t0 + idx * 0.14);
+                            osc.frequency.exponentialRampToValueAtTime(freq * 1.65, t0 + idx * 0.14 + 0.12);
+                            gain.gain.setValueAtTime(0.001, t0 + idx * 0.14);
+                            gain.gain.linearRampToValueAtTime(0.09, t0 + idx * 0.14 + 0.02);
+                            gain.gain.exponentialRampToValueAtTime(0.001, t0 + idx * 0.14 + 0.13);
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.start(t0 + idx * 0.14);
+                            osc.stop(t0 + idx * 0.14 + 0.14);
+                        });
+                    } catch (e) {}
+                };
+                const playPresentTingSound = () => {
+                    try {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (!AC) return;
+                        const ctx = new AC();
+                        const t0 = ctx.currentTime;
+                        [1046.5, 1567.98].forEach((freq, idx) => {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, t0 + idx * 0.09);
+                            gain.gain.setValueAtTime(0.001, t0 + idx * 0.09);
+                            gain.gain.linearRampToValueAtTime(0.22, t0 + idx * 0.09 + 0.015);
+                            gain.gain.exponentialRampToValueAtTime(0.0008, t0 + idx * 0.09 + 0.55);
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.start(t0 + idx * 0.09);
+                            osc.stop(t0 + idx * 0.09 + 0.58);
+                        });
+                    } catch (e) {}
+                };
+
                 const box = document.getElementById('qr-scan-square-box');
                 if (box) {
                     box.classList.remove('qr-locked');
                     void box.offsetWidth;
                     box.classList.add('qr-locked');
                 }
-                statusEl.textContent = `QR Locked — Verifying ${matchedStu.name}...`;
-                try { if (typeof playStepTickSound === 'function') playStepTickSound(); } catch (e) {}
+                const holoLayer = document.getElementById('qr-robo-holo-layer');
+                const holoQr = document.getElementById('qr-robo-holo-qr');
+                if (holoLayer && holoQr) {
+                    holoQr.innerHTML = typeof buildQrSvg === 'function' ? buildQrSvg(matchedStu.id) : '';
+                    holoLayer.classList.remove('active');
+                    void holoLayer.offsetWidth;
+                    holoLayer.classList.add('active');
+                }
+                statusEl.textContent = `QR Locked! Extracting ${matchedStu.name}...`;
+                playRoboScanLockSound();
+
                 setTimeout(() => {
-                    const badge = document.getElementById('qr-last-scanned-badge');
-                    if (badge) {
-                        badge.textContent = `✓ ${matchedStu.name} (${matchedStu.id}) — Marked Present!`;
-                        badge.classList.remove('hidden');
-                    }
-                    statusEl.textContent = `✓ ${matchedStu.name} Marked Present! Ready for next QR...`;
                     const scanInput = document.getElementById('qr-scan-input');
                     if (scanInput) {
                         scanInput.value = matchedStu.id;
                         document.getElementById('qrScanForm')?.dispatchEvent(new Event('submit', { cancelable: true }));
                     }
-                    setTimeout(() => { if (box) box.classList.remove('qr-locked'); }, 800);
-                }, 1150);
+                    if (holoLayer) holoLayer.classList.remove('active');
+                    if (box) box.classList.remove('qr-locked');
+                    stopQrCamera();
+                    playPresentTingSound();
+                    const doneOv = document.getElementById('qr-present-done-overlay');
+                    const doneNm = document.getElementById('qr-present-done-name');
+                    if (doneNm) doneNm.textContent = `${matchedStu.name} (${matchedStu.id})`;
+                    if (doneOv) {
+                        doneOv.classList.remove('hidden');
+                        setTimeout(() => { doneOv.classList.add('hidden'); }, 1850);
+                    }
+                }, 1250);
                 return true;
             };
 
