@@ -12512,13 +12512,45 @@ document.addEventListener('keydown', function(e) {
             showToast('Student ID not found.');
             return;
         }
-        stu.attendancePresent += 1;
-        stu.attendanceTotal += 1;
+        const todayIso = new Date().toISOString().slice(0, 10);
+        if (!Array.isArray(stu.attendanceDates)) stu.attendanceDates = [];
+        const alreadyToday = stu.attendanceDates.includes(todayIso) || stu.lastPresentDate === todayIso;
+        if (!alreadyToday) {
+            stu.attendancePresent = (Number(stu.attendancePresent) || 0) + 1;
+            stu.attendanceTotal = (Number(stu.attendanceTotal) || 0) + 1;
+            stu.attendanceDates.push(todayIso);
+        }
+        stu.lastPresentDate = todayIso;
+        stu.attendancePct = stu.attendanceTotal > 0 ? Math.round((stu.attendancePresent / stu.attendanceTotal) * 100) : 100;
         saveState();
+
+        // Sync live attendance to Cloud (Google Sheets) so Student's phone updates automatically
+        if (typeof postToStudioApi === 'function' && state.smsWebhookUrl) {
+            postToStudioApi({
+                action: 'SAVE_STUDENT',
+                id: stu.id,
+                name: stu.name,
+                phone: stu.phone,
+                email: stu.email || '',
+                style: stu.style || '',
+                batch: stu.batch || '',
+                monthlyFee: stu.monthlyFee || 1000,
+                feeStatus: stu.feeStatus || 'Pending',
+                feeDueDay: stu.feeDueDay || 5,
+                attendancePresent: stu.attendancePresent,
+                attendanceTotal: stu.attendanceTotal,
+                lastPresentDate: todayIso
+            }).catch(() => {});
+        }
+
         document.getElementById('qr-scan-input').value = '';
         renderFacultyPortal();
+        if (typeof renderAdminStudentsPortal === 'function') renderAdminStudentsPortal();
+        if (typeof renderAdminAll === 'function') renderAdminAll();
+        if (typeof renderAttendanceCalendar === 'function') renderAttendanceCalendar();
+        if (loggedInStudentId === stu.id && typeof renderStudentDashboard === 'function') renderStudentDashboard(stu);
         playStepTickSound();
-        showToast(`QR Check-in: ${stu.name} marked Present!`);
+        showToast(alreadyToday ? `${stu.name} already marked Present today ✓` : `QR Check-in: ${stu.name} marked Present ✓`);
     });
 
     document.getElementById('faculty-rollcall-list').addEventListener('click', (e) => {
@@ -19458,13 +19490,19 @@ function testSetup() {
         }
         const stu = getActiveStudentForTabs();
         const pct = stu && typeof stu.attendancePct === 'number' ? stu.attendancePct : 88;
+        const realDates = new Set(Array.isArray(stu && stu.attendanceDates) ? stu.attendanceDates : []);
+        if (stu && stu.lastPresentDate) realDates.add(stu.lastPresentDate);
         for (let d = 1; d <= daysInMonth; d++) {
             const dow = new Date(year, month, d).getDay();
             const isMwf = (dow === 1 || dow === 3 || dow === 5);
             const isToday = (d === todayDate);
+            const isoDay = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
             let cls = 'att-cal-cell';
             let dot = '';
-            if (isMwf && d <= todayDate) {
+            if (realDates.has(isoDay)) {
+                cls += ' present';
+                dot = '<span class="att-cal-dot"></span>';
+            } else if (isMwf && d < todayDate && realDates.size === 0) {
                 const isPresent = ((d * 17) % 100) < pct;
                 cls += isPresent ? ' present' : ' absent';
                 dot = '<span class="att-cal-dot"></span>';
@@ -21098,9 +21136,10 @@ function testSetup() {
                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                 <strong style="font-size:0.9rem;">${escapeHtml(s.name)}</strong>
                                 <span class="stu-lifecycle-badge ${badgeCls}">${badgeTxt}</span>
+                                ${(s.lastPresentDate === new Date().toISOString().slice(0, 10) || (Array.isArray(s.attendanceDates) && s.attendanceDates.includes(new Date().toISOString().slice(0, 10)))) ? '<span class="stu-lifecycle-badge" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;">Present Today ✓</span>' : ''}
                             </div>
                             <div class="helper-text" style="margin:3px 0 0; font-size:0.73rem;"><code>${escapeHtml(s.id)}</code> • ${escapeHtml(s.phone || '')}</div>
-                            <div class="helper-text" style="margin:2px 0 0; font-size:0.73rem;">${escapeHtml(s.batch || 'Batch')} • Joined: <strong>${escapeHtml(joinMonth)}</strong></div>
+                            <div class="helper-text" style="margin:2px 0 0; font-size:0.73rem;">${escapeHtml(s.batch || 'Batch')} • Joined: <strong>${escapeHtml(joinMonth)}</strong> • Att: <strong>${Number(s.attendancePresent)||0}/${Number(s.attendanceTotal)||0}</strong></div>
                         </div>
                         <span class="status-badge ${isPaid ? 'status-paid' : 'status-pending'}" style="font-size:0.68rem;">${isPaid ? 'Fee Paid' : (isCashPend ? escapeHtml(s.feeStatus) : 'Fee Due')}</span>
                     </div>
