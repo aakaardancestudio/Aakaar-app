@@ -6982,6 +6982,7 @@ html, body {
 body.aakaar-verified-admin .adm-home-pulse { display: block; }
 
 </style>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
 </head>
 <body>
 
@@ -7981,7 +7982,10 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                             <div style="font-size:0.79rem; color:#f5f0e8; margin-top:3px; line-height:1.35;">Show this QR bar separately at class entry for instant attendance scan.</div>
                             <div class="qr-pass-chip">Tap QR to Enlarge ↗</div>
                         </div>
-                        <div id="dash-qr-svg" class="qr-svg-wrap" onclick="event.stopPropagation(); window.aakaarOpenQrPass('dash')" aria-label="Student Attendance QR Code"></div>
+                        <div style="display:flex; flex-direction:column; align-items:center; gap:5px; flex-shrink:0;">
+                            <div id="dash-qr-svg" class="qr-svg-wrap" onclick="event.stopPropagation(); window.aakaarOpenQrPass('dash')" aria-label="Student Attendance QR Code"></div>
+                            <span role="button" tabindex="0" onclick="event.stopPropagation(); window.aakaarDownloadQrPass('dash')" style="font-size:0.64rem; font-weight:800; color:#f6dfc3; background:rgba(255,250,242,0.14); border:1px solid rgba(235,206,171,0.42); border-radius:6px; padding:3px 7px; cursor:pointer; white-space:nowrap;">Download QR ↓</span>
+                        </div>
                     </button>
                 </div>
 
@@ -8972,7 +8976,10 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                         <div style="font-size:0.79rem; color:#f5f0e8; margin-top:3px; line-height:1.35;">Tap to display full-size QR at studio entry.</div>
                         <div class="qr-pass-chip">Tap QR to Enlarge ↗</div>
                     </div>
-                    <div id="prof-qr-svg" class="qr-svg-wrap" onclick="event.stopPropagation(); window.aakaarOpenQrPass('prof')" aria-label="Profile QR Code"></div>
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:5px; flex-shrink:0;">
+                        <div id="prof-qr-svg" class="qr-svg-wrap" onclick="event.stopPropagation(); window.aakaarOpenQrPass('prof')" aria-label="Profile QR Code"></div>
+                        <span role="button" tabindex="0" onclick="event.stopPropagation(); window.aakaarDownloadQrPass('prof')" style="font-size:0.64rem; font-weight:800; color:#f6dfc3; background:rgba(255,250,242,0.14); border:1px solid rgba(235,206,171,0.42); border-radius:6px; padding:3px 7px; cursor:pointer; white-space:nowrap;">Download QR ↓</span>
+                    </div>
                 </button>
             </div>
 
@@ -10070,24 +10077,13 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
 
 <!-- ENLARGED STUDENT QR PASS MODAL (FULL-SCREEN SCAN READY) -->
 <div id="qr-enlarge-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-enlarge-student-name" onclick="if(event.target===this) window.aakaarCloseQrPass()" style="z-index: 99999; flex-direction: column; gap: 16px; background: rgba(16, 12, 9, 0.90); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
-    <div class="qr-enlarge-card" onclick="event.stopPropagation()">
-        <div class="qr-enlarge-header">
-            <div class="qr-enlarge-brand">AAKAAR</div>
-            <div class="qr-enlarge-sub">Scan for Studio Attendance</div>
+    <div class="qr-enlarge-card" onclick="event.stopPropagation()" style="background:#ffffff; border-radius:20px; padding:24px 22px 22px; max-width:340px;">
+        <div id="qr-enlarge-student-name" class="qr-enlarge-name" style="margin:0 0 14px; font-size:1.15rem; font-weight:800; color:#181411; letter-spacing:0.2px;">Student Name</div>
+        <div style="width:276px; height:276px; margin:0 auto; background:#ffffff; padding:8px; border-radius:12px;">
+            <div id="qr-enlarge-svg" style="width:100%; height:100%; image-rendering:pixelated;" aria-label="Enlarged Student Attendance QR Code"></div>
         </div>
-        <div class="qr-enlarge-body">
-            <div class="qr-enlarge-stage" style="width: 284px; height: 284px;">
-                <span class="qr-vf tl"></span>
-                <span class="qr-vf tr"></span>
-                <span class="qr-vf bl"></span>
-                <span class="qr-vf br"></span>
-                <div id="qr-enlarge-svg" style="width:100%; height:100%;" aria-label="Enlarged Student Attendance QR Code"></div>
-            </div>
-            <div id="qr-enlarge-student-name" class="qr-enlarge-name">Student Name</div>
-            <div id="qr-enlarge-student-id" class="qr-enlarge-id">ADS-STU-26-001</div>
-            <div id="qr-enlarge-student-meta" class="qr-enlarge-meta" style="margin-bottom:6px;">Batch • Style</div>
-            <div class="verified-blue-text" style="font-size:0.78rem;">Admin Verified</div>
-        </div>
+        <span id="qr-enlarge-student-id" class="hidden"></span>
+        <span id="qr-enlarge-student-meta" class="hidden"></span>
     </div>
     <button type="button" id="qr-enlarge-close-bottom" onclick="window.aakaarCloseQrPass()" aria-label="Close enlarged QR" style="width:48px; height:48px; border-radius:50%; border:1.5px solid rgba(255,253,249,0.58); background:rgba(255,253,249,0.16); color:#fffdf9; font-size:1.25rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,0.42);">✕</button>
 </div>
@@ -10133,20 +10129,17 @@ document.addEventListener('keydown', function(e) {
 
 <!-- CAMERA QR ATTENDANCE SCANNER MODAL -->
 <div id="qr-scanner-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-scanner-title">
-    <div class="celebration-modal" style="max-width:380px;">
+    <div class="celebration-modal" style="max-width:360px; padding:18px;">
         <button type="button" id="qr-scanner-close-x" class="modal-close-x" aria-label="Close">✕</button>
-        <h2 id="qr-scanner-title" style="margin-bottom:4px;">Scan Student QR Pass</h2>
-        <div id="qr-scanner-status" class="helper-text" style="margin:0 0 10px;">Point camera at Student's AAKAAR QR Pass.</div>
-        <div style="position:relative; width:100%; aspect-ratio:4/3; background:#241e19; border-radius:14px; overflow:hidden; margin-bottom:10px;">
+        <h2 id="qr-scanner-title" style="margin:0 0 4px; font-size:1.05rem;">Scan Student QR</h2>
+        <div id="qr-scanner-status" class="helper-text" style="margin:0 0 12px;">Hold camera in front of Student QR — auto-marks Present.</div>
+        <div id="qr-camera-frame-wrap" style="position:relative; width:100%; aspect-ratio:1/1; background:#14110f; border-radius:14px; overflow:hidden; margin-bottom:12px;">
             <video id="qr-camera-video" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
-            <div style="position:absolute; inset:16%; border:2px solid #faf7f2; border-radius:10px; pointer-events:none; box-shadow:0 0 0 9999px rgba(0,0,0,0.35);"></div>
+            <div id="qr-scan-square-box" style="position:absolute; inset:15%; border:2.5px solid #faf7f2; border-radius:12px; pointer-events:none; box-shadow:0 0 0 9999px rgba(0,0,0,0.45); transition:border-color 0.2s ease;">
+                <div class="qr-scan-beam"></div>
+            </div>
         </div>
-        <label for="qr-photo-capture" class="btn btn-sm" style="width:100%; display:block; text-align:center; cursor:pointer; margin-bottom:8px;">Open Phone Camera (Snap QR)</label>
-        <input type="file" id="qr-photo-capture" accept="image/*" capture="environment" class="hidden">
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
-            <select id="qr-quick-student-select" style="flex:1; min-width:0; padding:8px 10px; font-size:0.82rem;"></select>
-            <button type="button" id="qr-quick-mark-btn" class="btn btn-outline btn-sm">Mark Present</button>
-        </div>
+        <div id="qr-last-scanned-badge" class="hidden" style="background:#dcfce7; color:#166534; font-weight:800; font-size:0.8rem; padding:8px 10px; border-radius:8px; text-align:center; margin-bottom:10px;"></div>
         <button type="button" id="qr-scanner-close-btn" class="btn btn-outline btn-sm" style="width:100%;">Close Scanner</button>
     </div>
 </div>
@@ -17093,32 +17086,84 @@ function testSetup() {
             vidEl.setAttribute('autoplay', '');
             vidEl.muted = true;
             await vidEl.play();
-            if ('BarcodeDetector' in window) {
-                const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-                statusEl.textContent = 'Live Scanner Active — point at Student QR Pass!';
-                const scanFrame = async () => {
-                    if (!qrCameraStream) return;
-                    try {
-                        const codes = await detector.detect(vidEl);
-                        if (codes && codes.length > 0) {
-                            const rawVal = String(codes[0].rawValue || '').trim();
-                            if (rawVal) {
-                                stopQrCamera();
-                                const scanInput = document.getElementById('qr-scan-input');
-                                if (scanInput) {
-                                    scanInput.value = rawVal;
-                                    document.getElementById('qrScanForm').dispatchEvent(new Event('submit', { cancelable: true }));
+            statusEl.textContent = 'Live Auto-Scanner Active — hold Student QR inside the square frame.';
+            const useNativeDetector = ('BarcodeDetector' in window);
+            const detector = useNativeDetector ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+            const scanCanvas = document.createElement('canvas');
+            const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+            let lastScannedVal = '';
+            let lastScannedAt = 0;
+
+            const handleDecodedQr = (rawVal) => {
+                const cleaned = String(rawVal || '').trim();
+                if (!cleaned) return false;
+                const now = Date.now();
+                if (cleaned === lastScannedVal && (now - lastScannedAt) < 3000) return false;
+                // Strictly verify it matches a real registered Student ID before marking
+                const upper = cleaned.toUpperCase();
+                const matchedStu = (state.students || []).find((s) => {
+                    const sid = String(s.id || '').toUpperCase();
+                    return sid && (upper === sid || upper.includes(sid));
+                });
+                if (!matchedStu) {
+                    statusEl.textContent = 'QR detected, but not a registered AAKAAR Student ID.';
+                    return false;
+                }
+                lastScannedVal = cleaned;
+                lastScannedAt = now;
+                const box = document.getElementById('qr-scan-square-box');
+                if (box) {
+                    box.style.borderColor = '#22c55e';
+                    setTimeout(() => { if (box) box.style.borderColor = '#faf7f2'; }, 900);
+                }
+                const badge = document.getElementById('qr-last-scanned-badge');
+                if (badge) {
+                    badge.textContent = `✓ ${matchedStu.name} (${matchedStu.id}) — Marked Present!`;
+                    badge.classList.remove('hidden');
+                }
+                const scanInput = document.getElementById('qr-scan-input');
+                if (scanInput) {
+                    scanInput.value = matchedStu.id;
+                    document.getElementById('qrScanForm')?.dispatchEvent(new Event('submit', { cancelable: true }));
+                }
+                return true;
+            };
+
+            const scanFrame = async () => {
+                if (!qrCameraStream) return;
+                try {
+                    if (vidEl.readyState >= 2 && vidEl.videoWidth > 0 && vidEl.videoHeight > 0) {
+                        let decoded = '';
+                        if (detector) {
+                            try {
+                                const codes = await detector.detect(vidEl);
+                                if (codes && codes.length > 0 && codes[0].rawValue) {
+                                    decoded = String(codes[0].rawValue).trim();
                                 }
-                                return;
-                            }
+                            } catch (e) {}
                         }
-                    } catch (err) {}
-                    qrScanLoopId = requestAnimationFrame(scanFrame);
-                };
-                qrScanLoopId = requestAnimationFrame(scanFrame);
-            } else {
-                statusEl.textContent = 'Camera open! Select the student below to mark Present immediately.';
-            }
+                        if (!decoded && typeof window.jsQR === 'function') {
+                            const side = Math.min(vidEl.videoWidth, vidEl.videoHeight);
+                            const sx = Math.floor((vidEl.videoWidth - side) / 2);
+                            const sy = Math.floor((vidEl.videoHeight - side) / 2);
+                            const targetSize = Math.min(480, side);
+                            scanCanvas.width = targetSize;
+                            scanCanvas.height = targetSize;
+                            scanCtx.drawImage(vidEl, sx, sy, side, side, 0, 0, targetSize, targetSize);
+                            const imgData = scanCtx.getImageData(0, 0, targetSize, targetSize);
+                            const code = window.jsQR(imgData.data, targetSize, targetSize, { inversionAttempts: 'attemptBoth' });
+                            if (code && code.data) decoded = String(code.data).trim();
+                        }
+                        if (decoded) {
+                            handleDecodedQr(decoded);
+                        }
+                    }
+                } catch (err) {}
+                if (qrCameraStream) {
+                    qrScanLoopId = setTimeout(() => requestAnimationFrame(scanFrame), 140);
+                }
+            };
+            qrScanLoopId = requestAnimationFrame(scanFrame);
         } catch (err) {
             statusEl.textContent = 'Preview blocks live camera — opens automatically once hosted on GitHub Pages HTTPS. Use "Open Phone Camera" or Quick Mark below!';
         }
@@ -21149,5 +21194,115 @@ function testSetup() {
 
     
             
+
+<!-- 3-OPTION PROFILE PHOTO PICKER SHEET (CAMERA • GALLERY • CHOOSE FILE) -->
+<div id="aakaar-photo-source-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index:99998; align-items:flex-end; padding:14px;" onclick="if(event.target===this) window.aakaarClosePhotoPicker()">
+    <div style="width:100%; max-width:400px; background:#faf7f2; border-radius:16px; padding:16px; border:1px solid rgba(164,143,118,0.35); box-shadow:0 18px 44px rgba(0,0,0,0.35);" onclick="event.stopPropagation()">
+        <div style="font-size:0.9rem; font-weight:800; color:#241e19; margin-bottom:12px; text-align:center;">Choose Profile Photo</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" id="aakaar-pick-camera-btn" class="btn btn-sm" style="width:100%; padding:11px; font-size:0.86rem;">Take Photo (Camera)</button>
+            <button type="button" id="aakaar-pick-gallery-btn" class="btn btn-outline btn-sm" style="width:100%; padding:11px; font-size:0.86rem;">Photo Library (Gallery)</button>
+            <button type="button" id="aakaar-pick-file-btn" class="btn btn-outline btn-sm" style="width:100%; padding:11px; font-size:0.86rem;">Choose File</button>
+            <button type="button" onclick="window.aakaarClosePhotoPicker()" class="btn btn-outline btn-sm" style="width:100%; padding:9px; font-size:0.8rem; opacity:0.75; margin-top:2px;">Cancel</button>
+        </div>
+        <input type="file" id="aakaar-proxy-camera" accept="image/*" capture="user" class="hidden">
+        <input type="file" id="aakaar-proxy-gallery" accept="image/*" class="hidden">
+        <input type="file" id="aakaar-proxy-file" class="hidden">
+    </div>
+</div>
+<script>
+(function() {
+    var activePhotoTargetId = null;
+
+    window.aakaarOpenPhotoPicker = function(targetInputId) {
+        activePhotoTargetId = targetInputId;
+        var m = document.getElementById('aakaar-photo-source-modal');
+        if (m) m.classList.remove('hidden');
+    };
+    window.aakaarClosePhotoPicker = function() {
+        var m = document.getElementById('aakaar-photo-source-modal');
+        if (m) m.classList.add('hidden');
+    };
+
+    function forwardSelectedFile(proxyInput) {
+        if (!proxyInput || !proxyInput.files || !proxyInput.files.length || !activePhotoTargetId) return;
+        var target = document.getElementById(activePhotoTargetId);
+        if (!target) return;
+        try {
+            var dt = new DataTransfer();
+            dt.items.add(proxyInput.files[0]);
+            target.files = dt.files;
+            target.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch (err) {
+            target.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        proxyInput.value = '';
+        window.aakaarClosePhotoPicker();
+    }
+
+    ['aakaar-proxy-camera', 'aakaar-proxy-gallery', 'aakaar-proxy-file'].forEach(function(pid) {
+        var el = document.getElementById(pid);
+        if (el) el.addEventListener('change', function() { forwardSelectedFile(el); });
+    });
+
+    var cBtn = document.getElementById('aakaar-pick-camera-btn');
+    var gBtn = document.getElementById('aakaar-pick-gallery-btn');
+    var fBtn = document.getElementById('aakaar-pick-file-btn');
+    if (cBtn) cBtn.addEventListener('click', function() { document.getElementById('aakaar-proxy-camera')?.click(); });
+    if (gBtn) gBtn.addEventListener('click', function() { document.getElementById('aakaar-proxy-gallery')?.click(); });
+    if (fBtn) fBtn.addEventListener('click', function() { document.getElementById('aakaar-proxy-file')?.click(); });
+
+    // Intercept profile photo labels so Camera / Gallery / Choose File ALWAYS appear on iPhone & Android
+    document.addEventListener('click', function(e) {
+        var lbl = e.target.closest('label[for="reg-photo"], label[for="edit-prof-photo"], label[for="fcp-photo"]');
+        if (!lbl) return;
+        e.preventDefault();
+        window.aakaarOpenPhotoPicker(lbl.getAttribute('for'));
+    });
+
+    // High-Res Clean QR Code PNG Download (Student Name + Sharp QR Only)
+    window.aakaarDownloadQrPass = function(source) {
+        var isDash = (source === 'dash');
+        var srcWrap = document.getElementById(isDash ? 'dash-qr-svg' : 'prof-qr-svg') || document.getElementById('prof-qr-svg') || document.getElementById('dash-qr-svg');
+        if (!srcWrap) return;
+        var svgEl = srcWrap.querySelector('svg');
+        var nameEl = document.getElementById(isDash ? 'dash-name' : 'prof-name') || document.getElementById('prof-name') || document.getElementById('dash-name');
+        var stuName = (nameEl && nameEl.textContent ? nameEl.textContent.trim() : 'AAKAAR Student');
+        if (!svgEl) return;
+
+        var svgClone = svgEl.cloneNode(true);
+        svgClone.setAttribute('width', '800');
+        svgClone.setAttribute('height', '800');
+        var svgStr = new XMLSerializer().serializeToString(svgClone);
+        var svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        var url = URL.createObjectURL(svgBlob);
+        var img = new Image();
+        img.onload = function() {
+            var canvas = document.createElement('canvas');
+            canvas.width = 960;
+            canvas.height = 1120;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#181411';
+            ctx.font = 'bold 46px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(stuName, canvas.width / 2, 110);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(img, 80, 170, 800, 800);
+            URL.revokeObjectURL(url);
+            var pngUrl = canvas.toDataURL('image/png');
+            var a = document.createElement('a');
+            a.href = pngUrl;
+            a.download = stuName.replace(/[^a-z0-9]+/gi, '_') + '_AAKAAR_QR.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        };
+        img.src = url;
+    };
+})();
+</script>
+
 </body>
 </html>
