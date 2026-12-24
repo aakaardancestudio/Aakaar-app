@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-aab:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -98,18 +98,9 @@ jobs:
             echo "BUBBLEWRAP_KEY_PASSWORD=aakaar2026" >> $GITHUB_ENV
           fi
 
-      - name: Configure Bubblewrap Paths
+      - name: Configure Bubblewrap & Build AAB
         run: |
-          mkdir -p ~/.bubblewrap
-          cat <<EOF > ~/.bubblewrap/config.json
-          {
-            "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "$ANDROID_HOME"
-          }
-          EOF
-
-      - name: Update & Build Signed AAB
-        run: |
+          bubblewrap updateConfig --jdkPath="$JAVA_HOME" --androidSdkPath="$ANDROID_HOME"
           yes | bubblewrap update --skipVersionUpgrade
           yes | bubblewrap build --skipPwaValidation
 
