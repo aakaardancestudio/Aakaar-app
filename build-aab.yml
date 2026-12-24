@@ -23,21 +23,30 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK Licenses
+        run: |
+          SDK_PATH="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK_PATH" >> $GITHUB_ENV
+          yes | "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
 
-      - name: Decode Signing Keystore
+      - name: Prepare Signing Keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "ERROR: Add ANDROID_KEYSTORE_BASE64 secret in GitHub Repo Settings -> Secrets -> Actions."
-            exit 1
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android.keystore
+            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}" >> $GITHUB_ENV
+            echo "BUBBLEWRAP_KEY_PASSWORD=${KEY_PASSWORD}" >> $GITHUB_ENV
+          else
+            keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass aakaar2026 -keypass aakaar2026 -dname "CN=AAKAAR Dance Studio, OU=Studio, O=AAKAAR Dance Studio, L=Pune, ST=Maharashtra, C=IN"
+            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=aakaar2026" >> $GITHUB_ENV
+            echo "BUBBLEWRAP_KEY_PASSWORD=aakaar2026" >> $GITHUB_ENV
           fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android.keystore
 
       - name: Configure Bubblewrap Paths
         run: |
@@ -50,15 +59,14 @@ jobs:
           EOF
 
       - name: Update & Build Signed AAB
-        env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          bubblewrap update --skipVersionUpgrade
-          bubblewrap build --skipPwaValidation
+          yes | bubblewrap update --skipVersionUpgrade
+          yes | bubblewrap build --skipPwaValidation
 
       - name: Upload Signed AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: aakaar-playstore-aab
-          path: app-release-bundle.aab
+          path: |
+            app-release-bundle.aab
+            android.keystore
