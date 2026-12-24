@@ -1,4 +1,4 @@
-name: Build Signed Android AAB
+name: Build Signed Android AAB (AAKAAR App)
 
 on:
   push:
@@ -12,30 +12,58 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Setup Java
+      - name: Setup Java 17 (JDK)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-           java-version: '17'
+          java-version: '17'
 
-      - name: Build project
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli
+
+      - name: Prepare Signing Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          npm install
-          npm run build
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android.keystore
+            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}" >> $GITHUB_ENV
+            echo "BUBBLEWRAP_KEY_PASSWORD=${KEY_PASSWORD}" >> $GITHUB_ENV
+          else
+            keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass aakaar2026 -keypass aakaar2026 -dname "CN=AAKAAR Dance Studio, OU=Studio, O=AAKAAR Dance Studio, L=Pune, ST=Maharashtra, C=IN"
+            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=aakaar2026" >> $GITHUB_ENV
+            echo "BUBBLEWRAP_KEY_PASSWORD=aakaar2026" >> $GITHUB_ENV
+          fi
 
-      - name: Bundle AAB
+      - name: Configure Bubblewrap Paths
         run: |
-          npm install -g @capacitor/android
-          cd android
-          ./gradlew bundleRelease
+          mkdir -p ~/.bubblewrap
+          cat <<EOF > ~/.bubblewrap/config.json
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$ANDROID_HOME"
+          }
+          EOF
 
-      - name: Upload AAB Artifact
+      - name: Update & Build Signed AAB
+        run: |
+          bubblewrap update --skipVersionUpgrade
+          bubblewrap build --skipPwaValidation
+
+      - name: Upload Signed AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: aakaar-playstore-aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          path: |
+            app-release-bundle.aab
+            android.keystore
