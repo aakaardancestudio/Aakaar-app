@@ -25,12 +25,62 @@ jobs:
 
       - name: Accept Android SDK Licenses
         run: |
-          SDK_PATH="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDK_PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$SDK_PATH" >> $GITHUB_ENV
           yes | "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
+
+      - name: Ensure twa-manifest.json Exists
+        run: |
+          if [ ! -f twa-manifest.json ]; then
+            cat <<'EOF' > twa-manifest.json
+          {
+            "packageId": "com.aakaardancestudio.app",
+            "host": "aakaardancestudio.github.io",
+            "name": "AAKAAR Dance Studio",
+            "launcherName": "AAKAAR",
+            "display": "standalone",
+            "themeColor": "#F3EEE5",
+            "themeColorDark": "#141414",
+            "navigationColor": "#F3EEE5",
+            "navigationColorDark": "#141414",
+            "navigationDividerColor": "#D2C8B8",
+            "navigationDividerColorDark": "#141414",
+            "backgroundColor": "#F3EEE5",
+            "enableNotifications": true,
+            "startUrl": "/Aakaar-app/",
+            "iconUrl": "https://aakaardancestudio.github.io/Aakaar-app/icon-512.png",
+            "maskableIconUrl": "https://aakaardancestudio.github.io/Aakaar-app/icon-512.png",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {
+              "path": "./android.keystore",
+              "alias": "android"
+            },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://aakaardancestudio.github.io/Aakaar-app/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://aakaardancestudio.github.io/Aakaar-app/",
+            "minSdkVersion": 21,
+            "orientation": "portrait",
+            "fingerprints": [],
+            "additionalTrustedOrigins": [],
+            "retainedBundles": [],
+            "appVersion": "1.0.0"
+          }
+          EOF
+          fi
 
       - name: Prepare Signing Keystore
         env:
