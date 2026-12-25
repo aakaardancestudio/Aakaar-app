@@ -23,16 +23,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses || true
+      - name: Configure Pre-Installed Android SDK
+        shell: bash
+        run: |
+          set +o pipefail
+          SDK_PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_PATH" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_PATH" >> "$GITHUB_ENV"
+          echo "$SDK_PATH/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          if [ -x "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
 
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
 
-      - name: Ensure twa-manifest.json Exists
+      - name: Ensure twa-manifest.json Exists & Bump Version Code
+        env:
+          RUN_NUM: ${{ github.run_number }}
         run: |
           if [ ! -f twa-manifest.json ]; then
             cat <<'EOF' > twa-manifest.json
@@ -81,6 +89,15 @@ jobs:
           }
           EOF
           fi
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("twa-manifest.json", "utf8"));
+            const v = Math.max(Number(m.appVersionCode || 1), Number(process.env.RUN_NUM || 1));
+            m.appVersionCode = v;
+            m.appVersionName = "1.0." + v;
+            m.appVersion = "1.0." + v;
+            fs.writeFileSync("twa-manifest.json", JSON.stringify(m, null, 2));
+          '
 
       - name: Prepare Signing Keystore
         env:
@@ -90,16 +107,18 @@ jobs:
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android.keystore
-            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}" >> $GITHUB_ENV
-            echo "BUBBLEWRAP_KEY_PASSWORD=${KEY_PASSWORD}" >> $GITHUB_ENV
+            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "BUBBLEWRAP_KEY_PASSWORD=${KEY_PASSWORD}" >> "$GITHUB_ENV"
           else
             keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass aakaar2026 -keypass aakaar2026 -dname "CN=AAKAAR Dance Studio, OU=Studio, O=AAKAAR Dance Studio, L=Pune, ST=Maharashtra, C=IN"
-            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=aakaar2026" >> $GITHUB_ENV
-            echo "BUBBLEWRAP_KEY_PASSWORD=aakaar2026" >> $GITHUB_ENV
+            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=aakaar2026" >> "$GITHUB_ENV"
+            echo "BUBBLEWRAP_KEY_PASSWORD=aakaar2026" >> "$GITHUB_ENV"
           fi
 
-      - name: Configure Bubblewrap & Build AAB
+      - name: Configure Bubblewrap & Build Signed AAB
+        shell: bash
         run: |
+          set +o pipefail
           bubblewrap updateConfig --jdkPath="$JAVA_HOME" --androidSdkPath="$ANDROID_HOME"
           yes | bubblewrap update --skipVersionUpgrade
           yes | bubblewrap build --skipPwaValidation
