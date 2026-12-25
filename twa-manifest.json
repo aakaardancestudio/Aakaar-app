@@ -21,7 +21,7 @@
     "alias": "aakaar"
   },
   "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionCode": 2,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://aakaardancestudio.github.io/Aakaar-app/manifest.json",
