@@ -119,9 +119,20 @@ jobs:
       - name: Update & Build Signed AAB
         shell: bash
         run: |
-          set -o pipefail
+          set +o pipefail
           yes | bubblewrap update --skipVersionUpgrade
+          update_status=${PIPESTATUS[1]}
+          if [ "$update_status" -ne 0 ]; then
+            echo "::error::Bubblewrap update failed with exit code $update_status."
+            exit "$update_status"
+          fi
           yes | bubblewrap build --skipPwaValidation
+          build_status=${PIPESTATUS[1]}
+          if [ "$build_status" -ne 0 ]; then
+            echo "::error::Bubblewrap build failed with exit code $build_status."
+            exit "$build_status"
+          fi
+          ls -lh app-release-bundle.aab
 
       - name: Upload Signed AAB Artifact
         uses: actions/upload-artifact@v4
