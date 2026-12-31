@@ -108,6 +108,10 @@ jobs:
       - name: Configure Bubblewrap Paths
         shell: bash
         run: |
+          if [ ! -e "$ANDROID_HOME/bin" ]; then
+            ln -s "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin" 2>/dev/null || sudo ln -s "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
+          fi
+          ls -l "$ANDROID_HOME/bin/sdkmanager"
           mkdir -p ~/.bubblewrap
           cat <<EOF > ~/.bubblewrap/config.json
           {
