@@ -71,10 +71,28 @@ jobs:
             echo "::error::Signing secrets are missing. Add ANDROID_KEYSTORE_BASE64, KEYSTORE_PASSWORD and KEY_PASSWORD in repository Settings > Secrets and variables > Actions. A new keystore must not be generated, because Google Play requires the original signing key."
             exit 1
           fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android.keystore
-          echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "BUBBLEWRAP_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
-          ALIAS=$(keytool -list -keystore android.keystore -storepass "$KEYSTORE_PASSWORD" | awk -F, '/PrivateKeyEntry/ {print $1; exit}')
+          KEYSTORE_PASSWORD="$(printf %s "$KEYSTORE_PASSWORD" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          KEY_PASSWORD="$(printf %s "$KEY_PASSWORD" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          printf %s "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android.keystore
+          echo "Keystore file size: $(wc -c < android.keystore) bytes"
+          STORE_PASS=""
+          OTHER_PASS=""
+          if keytool -list -keystore android.keystore -storepass "$KEYSTORE_PASSWORD" > /tmp/keytool-list.txt 2> /tmp/keytool-error.txt; then
+            STORE_PASS="$KEYSTORE_PASSWORD"
+            OTHER_PASS="$KEY_PASSWORD"
+            echo "Keystore opened with KEYSTORE_PASSWORD."
+          elif keytool -list -keystore android.keystore -storepass "$KEY_PASSWORD" > /tmp/keytool-list.txt 2> /tmp/keytool-error.txt; then
+            STORE_PASS="$KEY_PASSWORD"
+            OTHER_PASS="$KEYSTORE_PASSWORD"
+            echo "Keystore opened with KEY_PASSWORD; the two passwords were swapped."
+          else
+            echo "::error::Neither password could open the signing keystore. Keytool said:"
+            cat /tmp/keytool-error.txt
+            exit 1
+          fi
+          echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "BUBBLEWRAP_KEY_PASSWORD=$OTHER_PASS" >> "$GITHUB_ENV"
+          ALIAS=$(awk -F, '/PrivateKeyEntry/ {print $1; exit}' /tmp/keytool-list.txt)
           if [ -z "$ALIAS" ]; then
             echo "::error::No private key entry found in the signing keystore."
             exit 1
