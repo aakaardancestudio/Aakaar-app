@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-aab:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,29 +23,72 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Pre-Installed Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_PATH" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_PATH" >> "$GITHUB_ENV"
+          echo "$SDK_PATH/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK_PATH/platform-tools" >> "$GITHUB_PATH"
+          yes | "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
+
+      - name: Set App URL and Version
+        env:
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("twa-manifest.json", "utf8"));
+            const v = Number(process.env.RUN_NUM || 1) + 10;
+            m.host = "aakaardancestudio.github.io";
+            m.startUrl = "/Aakaar-app/index.html";
+            m.fullScopeUrl = "https://aakaardancestudio.github.io/Aakaar-app/";
+            m.webManifestUrl = "https://aakaardancestudio.github.io/Aakaar-app/manifest.json";
+            m.iconUrl = "https://aakaardancestudio.github.io/Aakaar-app/icon-512.png";
+            m.maskableIconUrl = "https://aakaardancestudio.github.io/Aakaar-app/icon-512.png";
+            m.appVersionCode = v;
+            m.appVersionName = "1.0." + v;
+            m.appVersion = "1.0." + v;
+            fs.writeFileSync("twa-manifest.json", JSON.stringify(m, null, 2));
+            console.log("Building versionCode", v, "for", m.host + m.startUrl);
+          '
 
       - name: Prepare Signing Keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
         run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android.keystore
-            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}" >> $GITHUB_ENV
-            echo "BUBBLEWRAP_KEY_PASSWORD=${KEY_PASSWORD}" >> $GITHUB_ENV
-          else
-            keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass aakaar2026 -keypass aakaar2026 -dname "CN=AAKAAR Dance Studio, OU=Studio, O=AAKAAR Dance Studio, L=Pune, ST=Maharashtra, C=IN"
-            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=aakaar2026" >> $GITHUB_ENV
-            echo "BUBBLEWRAP_KEY_PASSWORD=aakaar2026" >> $GITHUB_ENV
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Signing secrets are missing. Add ANDROID_KEYSTORE_BASE64, KEYSTORE_PASSWORD and KEY_PASSWORD in repository Settings > Secrets and variables > Actions. A new keystore must not be generated, because Google Play requires the original signing key."
+            exit 1
           fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android.keystore
+          echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "BUBBLEWRAP_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          ALIAS=$(keytool -list -keystore android.keystore -storepass "$KEYSTORE_PASSWORD" | awk -F, '/PrivateKeyEntry/ {print $1; exit}')
+          if [ -z "$ALIAS" ]; then
+            echo "::error::No private key entry found in the signing keystore."
+            exit 1
+          fi
+          echo "Using signing key alias: $ALIAS"
+          ALIAS="$ALIAS" node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("twa-manifest.json", "utf8"));
+            m.signingKey = { path: "./android.keystore", alias: process.env.ALIAS };
+            fs.writeFileSync("twa-manifest.json", JSON.stringify(m, null, 2));
+          '
 
       - name: Configure Bubblewrap Paths
+        shell: bash
         run: |
           mkdir -p ~/.bubblewrap
           cat <<EOF > ~/.bubblewrap/config.json
@@ -56,14 +99,14 @@ jobs:
           EOF
 
       - name: Update & Build Signed AAB
+        shell: bash
         run: |
-          bubblewrap update --skipVersionUpgrade
-          bubblewrap build --skipPwaValidation
+          set -o pipefail
+          yes | bubblewrap update --skipVersionUpgrade
+          yes | bubblewrap build --skipPwaValidation
 
       - name: Upload Signed AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: aakaar-playstore-aab
-          path: |
-            app-release-bundle.aab
-            android.keystore
+          path: app-release-bundle.aab
