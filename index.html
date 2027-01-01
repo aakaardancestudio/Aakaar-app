@@ -7353,7 +7353,8 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
             <div id="home-gallery-strip" class="gal-photo-grid"></div>
         </div>
 
-        <div id="home-social-hub-card" class="card">
+        <details class="card"><summary style="font-size:0.92rem; font-weight:800; cursor:pointer;">Instagram &amp; Facebook</summary>
+        <div id="home-social-hub-card" style="margin-top:10px;">
             <div class="list-item-top" style="align-items:center; margin-bottom:10px;">
                 <div>
                     <h2 id="home-social-title" style="margin:0; font-size:1.04rem;">AAKAAR Instagram &amp; Facebook</h2>
@@ -7392,6 +7393,7 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
             </div>
             <div id="home-social-reels-strip" class="social-reels-strip"></div>
         </div>
+        </details>
 
         <div class="card">
             <div class="list-item-top" style="align-items:center; flex-wrap:nowrap; gap:8px;">
@@ -7472,7 +7474,8 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
 
         </div>
 
-        <div class="card">
+        <details class="card"><summary style="font-size:0.92rem; font-weight:800; cursor:pointer;">Studio Booking &amp; Facilities</summary>
+        <div style="margin-top:10px;">
             <h2>Studio Slot &amp; Event Choreography</h2>
             <p class="subtitle">Rehearsal &amp; event booking.</p>
             <form id="studioBookingForm">
@@ -7529,6 +7532,8 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                 <li>Clean &amp; Hygienic Washrooms</li>
             </ul>
         </div>
+        </div>
+        </details>
     </section>
 
     <!-- ===================== TAB 2: STUDENT (REGISTRATION + LOGIN + DASHBOARD) ===================== -->
@@ -11156,8 +11161,8 @@ document.addEventListener('keydown', function(e) {
 
         // Role-specific tab visibility in the bottom bar
         const allowedTabs = {
-            admin: adminUnlocked ? ['home', 'admin-students', 'admin-media', 'faculty', 'admin'] : [],
-            student: ['home', 'classes', 'fees', 'student', 'profile'],
+            admin: adminUnlocked ? ['home', 'admin-students', 'admin'] : [],
+            student: ['home', 'classes', 'fees', 'profile'],
             faculty: ['home', 'classes', 'faculty', 'faculty-account']
         }[role] || [];
 
