@@ -8756,6 +8756,7 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                         <div id="admin-rev-batches" class="helper-text" style="margin:0; font-weight:600;"></div>
                     </div>
 
+                    <div id="fee-reminder-box" style="margin-bottom:10px;"></div>
                     <div id="admin-birthdays-box" style="margin-bottom:10px;"></div>
                                         <!-- ADMIN BUSINESS MINI DASHBOARD -->
                     <div id="admin-biz-dashboard" class="admin-biz-grid">
@@ -12844,7 +12845,45 @@ document.addEventListener('keydown', function(e) {
         renderAdminStudents();
     });
 
+    function renderFeeReminders() {
+        const box = document.getElementById('fee-reminder-box');
+        if (!box) return;
+        const pending = (state.students || []).filter((s) =>
+            s && s.feeStatus !== 'Paid' && s.feeStatus !== 'Suspended' &&
+            isStudentApproved(s) && String(s.phone || '').replace(/\D/g, '').length >= 10);
+        if (!pending.length) {
+            box.innerHTML = `<div class="card-soft helper-text" style="text-align:center;">Fee Reminders • ${CURRENT_MONTH}: All fees paid. ✓</div>`;
+            return;
+        }
+        const total = pending.reduce((a, s) => a + (Number(s.monthlyFee) || 0), 0);
+        const sorted = [...pending].sort((a, b) =>
+            ((a.feeReminderSentFor === CURRENT_MONTH) ? 1 : 0) - ((b.feeReminderSentFor === CURRENT_MONTH) ? 1 : 0) ||
+            String(a.name).localeCompare(String(b.name)));
+        box.innerHTML = `
+            <div class="card-soft">
+                <div class="list-item-top" style="align-items:center; margin-bottom:8px;">
+                    <h3 style="margin:0; font-size:0.94rem;">Fee Reminders • ${CURRENT_MONTH}</h3>
+                    <span class="status-badge status-pending">${pending.length} pending • ₹${total.toLocaleString('en-IN')}</span>
+                </div>
+                ${sorted.map((s) => {
+                    const dueOrd = formatOrdinalDay(Math.min(10, Math.max(1, parseInt(s.feeDueDay || 5, 10) || 5)));
+                    const msg = `Hello ${s.name}, friendly reminder from AAKAAR Dance Studio: Your monthly fee of ₹${s.monthlyFee} for ${CURRENT_MONTH} (${s.batch}) is due by the ${dueOrd}. Pay via UPI: kishordolas41-1@okicici or Cash at studio. Thank you!`;
+                    const href = `https://wa.me/91${String(s.phone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`;
+                    const sent = s.feeReminderSentFor === CURRENT_MONTH;
+                    return `
+                    <div class="list-item-top" style="align-items:center; padding:7px 0; border-top:1px solid #efe7da;">
+                        <div style="min-width:0;">
+                            <strong style="font-size:0.86rem;">${escapeHtml(s.name)}</strong>
+                            <div class="helper-text" style="margin:1px 0 0;">₹${s.monthlyFee} • ${escapeHtml(s.batch || '')}${sent ? ' • Reminder sent ✓' : ''}</div>
+                        </div>
+                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-wa-remind fee-reminder-btn" data-student-id="${escapeHtml(s.id)}" style="${sent ? 'opacity:0.55;' : ''}">${sent ? 'Send Again' : 'WhatsApp'}</a>
+                    </div>`;
+                }).join('')}
+            </div>`;
+    }
+
     function renderAdminStudents() {
+        renderFeeReminders();
         const container = document.getElementById('admin-student-list');
         const q = (document.getElementById('student-search').value || '').trim().toLowerCase();
         const filtered = state.students.filter((s) => {
@@ -13114,6 +13153,16 @@ document.addEventListener('keydown', function(e) {
         saveState();
         if (typeof syncStudentToSheet === 'function') syncStudentToSheet(stu);
         renderAdminAll();
+    });
+
+    document.getElementById('fee-reminder-box')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.fee-reminder-btn');
+        if (!btn) return;
+        const stu = state.students.find((s) => s.id === btn.dataset.studentId);
+        if (!stu) return;
+        stu.feeReminderSentFor = CURRENT_MONTH;
+        saveState();
+        setTimeout(renderFeeReminders, 600);
     });
 
     document.getElementById('student-search').addEventListener('input', renderAdminStudents);
