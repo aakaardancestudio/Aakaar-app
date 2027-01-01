@@ -8763,6 +8763,39 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                     </div>
 
                     <div id="fee-reminder-box" style="margin-bottom:10px;"></div>
+                    <div id="absent-today-box" style="margin-bottom:10px;"></div>
+                    <details class="card-soft" style="margin-bottom:10px;">
+                        <summary style="font-size:0.92rem; font-weight:800; cursor:pointer;">Batch Notice on WhatsApp</summary>
+                        <div style="margin-top:10px;">
+                            <div class="form-row-2">
+                                <div class="form-group"><label for="batch-notice-batch">Batch</label>
+                                    <select id="batch-notice-batch">
+                                        <option value="ALL">All Students</option>
+                                        <option value="Kids">Kids</option>
+                                        <option value="Ladies">Ladies</option>
+                                        <option value="Advanced">Advanced</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group"><label for="batch-notice-msg">Message</label>
+                                <textarea id="batch-notice-msg" rows="3" placeholder="e.g. Tomorrow class is cancelled. Next class on Friday."></textarea>
+                            </div>
+                            <button type="button" id="batch-notice-btn" class="btn btn-sm" style="width:100%;">Send Notice on WhatsApp</button>
+                            <div class="helper-text" style="margin-top:6px;">Ek-ek student cha WhatsApp ughadel. Send karun parat ye aani Next tap kar.</div>
+                        </div>
+                    </details>
+                    <details class="card-soft" style="margin-bottom:10px;">
+                        <summary style="font-size:0.92rem; font-weight:800; cursor:pointer;">Monthly Report &amp; Expenses</summary>
+                        <div id="monthly-report-box" style="margin-top:10px;"></div>
+                        <form id="addExpenseForm" style="margin-top:10px;">
+                            <div class="form-row-2">
+                                <div class="form-group"><label for="exp-title">Expense</label><input type="text" id="exp-title" required placeholder="e.g. Rent, Music, Props"></div>
+                                <div class="form-group"><label for="exp-amount">Amount ₹</label><input type="number" id="exp-amount" required min="1" placeholder="5000"></div>
+                            </div>
+                            <button type="submit" class="btn btn-sm" style="width:100%;">Add Expense</button>
+                        </form>
+                        <div id="expense-list" style="margin-top:8px;"></div>
+                    </details>
                     <div id="admin-birthdays-box" style="margin-bottom:10px;"></div>
                                         <!-- ADMIN BUSINESS MINI DASHBOARD -->
                     <div id="admin-biz-dashboard" class="admin-biz-grid">
@@ -9332,7 +9365,8 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
             <div id="cls-reels-list"></div>
         </div>
 
-        <div id="cls-practice-tool-card" class="card">
+        <details class="card"><summary style="font-size:0.92rem; font-weight:800; cursor:pointer;">Practice Timer &amp; 8-Count Beat</summary>
+        <div id="cls-practice-tool-card" style="margin-top:10px;">
             <div class="list-item-top" style="align-items:center; margin-bottom:6px;">
                 <div>
                     <h2 style="margin:0;">Practice Timer &amp; 8-Count Beat</h2>
@@ -9430,13 +9464,16 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
             </div>
         </div>
 
+        </details>
+
         <div class="card">
             <h2 style="margin:0 0 4px;">Weekly Studio Schedule</h2>
             <p class="subtitle" style="margin-bottom:10px;">Regular batches run every Monday, Wednesday &amp; Friday.</p>
             <div id="cls-schedule-list"></div>
         </div>
 
-        <div id="cls-skill-progress-card" class="card">
+        <details class="card"><summary style="font-size:0.92rem; font-weight:800; cursor:pointer;">Dance Progress &amp; Skill Card</summary>
+        <div id="cls-skill-progress-card" style="margin-top:10px;">
             <div class="list-item-top" style="align-items:center; margin-bottom:8px;">
                 <div>
                     <h2 style="margin:0;">Dance Progress &amp; Skill Card</h2>
@@ -9447,6 +9484,8 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
             <div id="cls-skill-bars"></div>
             <div id="cls-skill-note" class="card-soft helper-text" style="margin:8px 0 0; font-style:italic;"></div>
         </div>
+
+        </details>
 
         <div class="card">
             <h2 style="margin:0 0 4px;">Studio Rules &amp; Class Etiquette</h2>
@@ -10495,6 +10534,7 @@ document.addEventListener('keydown', function(e) {
         ],
         bookings: [],
         enquiries: [],
+        expenses: [],
         pendingOtps: [],
         madVideos: [],
         madNextEvent: { title: "M.A.D — Monthly Annual Day", date: "", time: "17:00", venue: "AAKAAR Dance Studio • Karve Nagar, Pune" },
@@ -10533,6 +10573,7 @@ document.addEventListener('keydown', function(e) {
 
         if (!Array.isArray(obj.madVideos)) obj.madVideos = [];
         if (!Array.isArray(obj.enquiries)) obj.enquiries = [];
+        if (!Array.isArray(obj.expenses)) obj.expenses = [];
         if (!obj.madNextEvent || typeof obj.madNextEvent !== 'object') obj.madNextEvent = { title: 'M.A.D — Monthly Annual Day', date: '', time: '17:00', venue: 'AAKAAR Dance Studio • Karve Nagar, Pune' };
         if (!obj.smsWebhookUrl || !String(obj.smsWebhookUrl).trim().startsWith('https://') || (String(obj.smsWebhookUrl).trim() === 'https://script.google.com/macros/s/AKfycbx6LZR-XGyrp0RlM6-059-chEeMrYc3n39QRBBn8aN0YhN-BnDkUvwDYB6Bxm8DFjfA/exec' || String(obj.smsWebhookUrl).trim() === 'https://script.google.com/macros/s/AKfycbxVckNvog2NNI1PS3trENGfPyj5bR6WODdWv4C5YlfVquHYCXTwIUtdYx6I1gQjscY_/exec')) {
             obj.smsWebhookUrl = PERMANENT_STUDIO_API_URL;
@@ -12676,7 +12717,8 @@ document.addEventListener('keydown', function(e) {
         if (!stu) return;
         const isPresent = btn.dataset.present === '1';
         stu.attendanceTotal += 1;
-        if (isPresent) stu.attendancePresent += 1;
+        if (isPresent) { stu.attendancePresent += 1; stu.lastPresentDate = new Date().toISOString().slice(0, 10); }
+        else stu.lastAbsentDate = new Date().toISOString().slice(0, 10);
         saveState();
         renderFacultyPortal();
         showToast(`${stu.name} marked ${isPresent ? 'Present' : 'Absent'}.`);
@@ -12812,6 +12854,8 @@ document.addEventListener('keydown', function(e) {
         renderPendingOtps();
         renderAdminStudents();
         renderEnquiries();
+        renderAbsentToday();
+        renderMonthlyReport();
         renderAdminWorkshops();
         renderAdminBookings();
         renderAdminFaculty();
@@ -13042,6 +13086,55 @@ document.addEventListener('keydown', function(e) {
                 </div>
             </div>`;
         }).join('');
+    }
+
+    function renderAbsentToday() {
+        const box = document.getElementById('absent-today-box');
+        if (!box) return;
+        const today = new Date().toISOString().slice(0, 10);
+        const absent = (state.students || []).filter((s) => s && s.lastAbsentDate === today && s.lastPresentDate !== today);
+        if (!absent.length) { box.innerHTML = ''; return; }
+        box.innerHTML = `
+            <div class="card-soft">
+                <h3 style="margin:0 0 8px; font-size:0.94rem;">Absent Today (${absent.length})</h3>
+                ${absent.map((s) => {
+                    const msg = `Hello, this is AAKAAR Dance Studio. ${s.name} was absent for today's dance class (${s.batch}). Please let us know if everything is fine. Thank you!`;
+                    const href = `https://wa.me/91${String(s.phone || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`;
+                    return `<div class="list-item-top" style="align-items:center; padding:7px 0; border-top:1px solid #efe7da;">
+                        <div><strong style="font-size:0.86rem;">${escapeHtml(s.name)}</strong>
+                        <div class="helper-text" style="margin:1px 0 0;">${escapeHtml(s.batch || '')}</div></div>
+                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-wa-remind">WhatsApp Parent</a>
+                    </div>`;
+                }).join('')}
+            </div>`;
+    }
+
+    function renderMonthlyReport() {
+        const box = document.getElementById('monthly-report-box');
+        const listEl = document.getElementById('expense-list');
+        if (!box) return;
+        if (!Array.isArray(state.expenses)) state.expenses = [];
+        const students = (state.students || []).filter((s) => isStudentApproved(s) && s.feeStatus !== 'Suspended');
+        const collected = students.filter((s) => s.feeStatus === 'Paid').reduce((a, s) => a + (Number(s.monthlyFee) || 0), 0);
+        const pendingAmt = students.filter((s) => s.feeStatus !== 'Paid').reduce((a, s) => a + (Number(s.monthlyFee) || 0), 0);
+        const newJoins = (state.students || []).filter((s) => s.joined === CURRENT_MONTH).length;
+        const enq = Array.isArray(state.enquiries) ? state.enquiries : [];
+        const trialCount = enq.filter((e) => e.status === 'Trial' || e.status === 'Joined').length;
+        const joinedCount = enq.filter((e) => e.status === 'Joined').length;
+        const monthExpenses = state.expenses.filter((x) => x.month === CURRENT_MONTH);
+        const expenseTotal = monthExpenses.reduce((a, x) => a + (Number(x.amount) || 0), 0);
+        box.innerHTML = `
+            <div style="font-size:0.88rem; line-height:1.9;">
+                <div><strong>${CURRENT_MONTH} Report</strong></div>
+                <div>Collected: <strong>₹${collected.toLocaleString('en-IN')}</strong> • Pending: <strong>₹${pendingAmt.toLocaleString('en-IN')}</strong></div>
+                <div>New joins this month: <strong>${newJoins}</strong> • Trial: <strong>${trialCount}</strong> • Joined from trial: <strong>${joinedCount}</strong></div>
+                <div>Expenses: <strong>₹${expenseTotal.toLocaleString('en-IN')}</strong> • Balance: <strong>₹${(collected - expenseTotal).toLocaleString('en-IN')}</strong></div>
+            </div>`;
+        if (listEl) listEl.innerHTML = monthExpenses.length ? monthExpenses.map((x) => `
+            <div class="list-item-top" style="align-items:center; padding:6px 0; border-top:1px solid #efe7da;">
+                <span style="font-size:0.86rem;">${escapeHtml(x.title)} • ₹${Number(x.amount).toLocaleString('en-IN')}</span>
+                <button type="button" class="btn btn-outline btn-sm expense-delete-btn" data-exp-id="${escapeHtml(x.id)}" style="color:#b91c1c;border-color:#fca5a5;">Delete</button>
+            </div>`).join('') : `<div class="helper-text">No expenses added for ${CURRENT_MONTH}.</div>`;
     }
 
     function renderAdminWorkshops() {
@@ -13335,6 +13428,50 @@ document.addEventListener('keydown', function(e) {
                 renderEnquiries();
             }
         }
+    });
+
+    let batchNoticeQueue = [];
+    document.getElementById('batch-notice-btn')?.addEventListener('click', () => {
+        const msgText = document.getElementById('batch-notice-msg').value.trim();
+        if (!msgText) { showToast('Pahila message liha.'); return; }
+        if (!batchNoticeQueue.length) {
+            const batchSel = document.getElementById('batch-notice-batch').value;
+            batchNoticeQueue = (state.students || [])
+                .filter((s) => isStudentApproved(s) && s.feeStatus !== 'Suspended' &&
+                    String(s.phone || '').replace(/\D/g, '').length >= 10 &&
+                    (batchSel === 'ALL' || String(s.batch || '').includes(batchSel)))
+                .map((s) => s.id);
+            if (!batchNoticeQueue.length) { showToast('Ya batch madhe students nahit.'); return; }
+        }
+        const nextId = batchNoticeQueue.shift();
+        const stu = state.students.find((s) => s.id === nextId);
+        if (!stu) return;
+        const href = `https://wa.me/91${String(stu.phone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${stu.name}, ${msgText} — AAKAAR Dance Studio`)}`;
+        window.open(href, '_blank');
+        const btn = document.getElementById('batch-notice-btn');
+        if (btn) btn.textContent = batchNoticeQueue.length ? `Next Notice (${batchNoticeQueue.length} left) →` : 'Send Notice on WhatsApp';
+        showToast(batchNoticeQueue.length ? `${stu.name} cha WhatsApp ughadla. Send karun Next tap kar.` : 'Sagale notice zale! ✓');
+    });
+
+    document.getElementById('addExpenseForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('exp-title').value.trim();
+        const amount = Number(document.getElementById('exp-amount').value);
+        if (!title || !amount) return;
+        if (!Array.isArray(state.expenses)) state.expenses = [];
+        state.expenses.unshift({ id: 'EXP-' + Date.now(), title, amount, month: CURRENT_MONTH });
+        saveState();
+        e.target.reset();
+        renderMonthlyReport();
+        showToast('Expense add zala.');
+    });
+
+    document.getElementById('expense-list')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.expense-delete-btn');
+        if (!btn) return;
+        state.expenses = (state.expenses || []).filter((x) => x.id !== btn.dataset.expId);
+        saveState();
+        renderMonthlyReport();
     });
 
     document.getElementById('student-search').addEventListener('input', renderAdminStudents);
