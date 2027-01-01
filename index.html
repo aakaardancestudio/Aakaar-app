@@ -2131,7 +2131,7 @@ input:focus, select:focus, textarea:focus {
     margin-bottom: 12px;
 }
 
-/* Classical Admin OTP Verification Done Modal */
+/* Classical Email OTP Verification Done Modal */
 @keyframes verifyCardRise {
     0% { opacity: 0; transform: translateY(14px) scale(0.96); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
@@ -7895,14 +7895,14 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
 
 
 
-                    <div id="reg-100-gate-notice" class="card-soft helper-text" style="margin:0 0 10px; border-color:#d97706; background:#fffbeb; color:#92400e;">Complete <strong>100%</strong> of your profile (Photo, Personal, Contact &amp; Dance Details) to unlock Admin OTP Request.</div>
+                    <div id="reg-100-gate-notice" class="card-soft helper-text" style="margin:0 0 10px; border-color:#d97706; background:#fffbeb; color:#92400e;">Complete <strong>100%</strong> of your profile (Photo, Personal, Contact &amp; Dance Details) to request OTP.</div>
                     <div id="reg-api-gate-notice" class="card-soft helper-text" style="margin:0 0 10px; border-color:#f59e0b; background:#fffbeb; color:#92400e;">OTP verification is getting ready. Please check with the studio desk.</div>
                     <button type="submit" id="reg-request-otp-btn" class="btn" disabled style="opacity:0.55; cursor:not-allowed;">Complete 100% Profile to Request OTP</button>
                 </form>
             </div>
 
             <div id="reg-step-2" class="card hidden">
-                <h1>Admin OTP Verification</h1>
+                <h1>Email OTP Verification</h1>
                 <div class="admin-route-box">
                     <div><strong>Request Code:</strong> <span id="reg-req-code" class="code-pill">AKR-0000</span></div>
                     <div style="margin-top:6px;">
@@ -7911,15 +7911,15 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                 </div>
 
                 <div id="reg-sms-status" class="card-soft" style="font-size:0.82rem; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
-                    <span><strong>6-Digit SMS OTP sent</strong> to Studio Admin</span>
+                    <span><strong>OTP sent to your email</strong> to Studio Admin</span>
                     <button type="button" id="reg-resend-sms-btn" class="btn btn-outline btn-sm">Resend OTP</button>
                 </div>
 
                 <form id="regOtpForm">
                     <div class="form-group">
-                        <label for="reg-otp-input">Enter 6-Digit SMS OTP</label>
+                        <label for="reg-otp-input">Enter 6-Digit Email OTP</label>
                         <input type="tel" id="reg-otp-input" class="otp-input" maxlength="6" pattern="[0-9]{6}" required placeholder="••••••">
-                        <div class="helper-text">Enter the 6-digit SMS OTP sent by Studio Admin to create your Student ID.</div>
+                        <div class="helper-text">Enter the 6-digit OTP sent to your email. After that, studio approval is needed.</div>
                     </div>
                     <div class="btn-row">
                         <button type="submit" class="btn">Verify &amp; Create Student ID</button>
@@ -7941,7 +7941,7 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                         
                     </div>
                     <div id="login-api-gate-notice" class="card-soft helper-text" style="margin:0 0 10px; border-color:#f59e0b; background:#fffbeb; color:#92400e;">OTP verification is getting ready. Please check with the studio desk.</div>
-                    <button type="submit" id="login-request-otp-btn" class="btn">Request Login OTP from Admin</button>
+                    <button type="submit" id="login-request-otp-btn" class="btn">Request Login OTP</button>
                 </form>
             </div>
 
@@ -7954,12 +7954,12 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                     </div>
                 </div>
                 <div id="login-sms-status" class="card-soft" style="font-size:0.82rem; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
-                    <span><strong>6-Digit SMS OTP sent</strong> to Studio Admin</span>
+                    <span><strong>OTP sent to your email</strong> to Studio Admin</span>
                     <button type="button" id="login-resend-sms-btn" class="btn btn-outline btn-sm">Resend OTP</button>
                 </div>
                 <form id="loginOtpForm">
                     <div class="form-group">
-                        <label for="login-otp-input">Enter 6-Digit SMS OTP</label>
+                        <label for="login-otp-input">Enter 6-Digit Email OTP</label>
                         <input type="tel" id="login-otp-input" class="otp-input" maxlength="6" pattern="[0-9]{6}" required placeholder="••••••">
                     </div>
                     <div class="btn-row">
@@ -8264,7 +8264,7 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
             </div>
 
             <div id="fcp-step-2" class="card hidden">
-                <h1>Admin OTP Verification</h1>
+                <h1>Email OTP Verification</h1>
                 <div class="admin-route-box">
                     <div><strong>Faculty Request Code:</strong> <span id="fcp-req-code" class="code-pill">AKR-0000</span></div>
                     <div style="margin-top:6px;">
@@ -8273,13 +8273,13 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                 </div>
 
                 <div class="card-soft" style="font-size:0.82rem; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
-                    <span><strong>6-Digit SMS OTP sent</strong> to Studio Admin</span>
+                    <span><strong>OTP sent to your email</strong> to Studio Admin</span>
                     <button type="button" id="fcp-resend-sms-btn" class="btn btn-outline btn-sm">Resend OTP</button>
                 </div>
 
                 <form id="fcpOtpForm">
                     <div class="form-group">
-                        <label for="fcp-otp-input">Enter 6-Digit SMS OTP from Admin</label>
+                        <label for="fcp-otp-input">Enter 6-Digit Email OTP</label>
                         <input type="tel" id="fcp-otp-input" class="otp-input" maxlength="6" pattern="[0-9]{6}" required placeholder="••••••">
                         <div class="helper-text">Only Studio Admin can approve new Faculty IDs with the 6-digit OTP.</div>
                     </div>
@@ -10597,6 +10597,13 @@ document.addEventListener('keydown', function(e) {
             .replace(/"/g, '&quot;');
     }
 
+    function isStudentApproved(s) {
+        return !s || !s.accountStatus || s.accountStatus === 'Approved';
+    }
+    function studentAccountBlockMessage(s) {
+        if (s && s.accountStatus === 'Rejected') return 'Your account was not approved. Please contact AAKAAR Studio (+91 8010015600).';
+        return 'Your account is waiting for studio approval. Batch, fee and QR pass will open after approval.';
+    }
     function computeAdminOtp(reqCode, phone) {
         const cleanCode = String(reqCode || '').trim().toUpperCase();
         const cleanPhone = String(phone || '').replace(/\D/g, '');
@@ -11698,7 +11705,7 @@ document.addEventListener('keydown', function(e) {
         if (gateNotice) {
             gateNotice.classList.toggle('hidden', isFull);
             if (!isFull) {
-                gateNotice.innerHTML = `Profile is <strong>${pct}%</strong> complete. Please fill all details &amp; photo (<strong>100%</strong>) to unlock Admin OTP Request.`;
+                gateNotice.innerHTML = `Profile is <strong>${pct}%</strong> complete. Please fill all details &amp; photo (<strong>100%</strong>) to request OTP.`;
             }
         }
         const reqBtn = document.getElementById('reg-request-otp-btn');
@@ -11949,6 +11956,9 @@ document.addEventListener('keydown', function(e) {
             action: 'SEND_OTP',
             adminPhone: '8010015600',
             adminEmail: STUDIO_EMAIL,
+            studentEmail: reqObj.email || '',
+            recipientEmail: reqObj.email || '',
+            email: reqObj.email || '',
             otp: reqObj.otp,
             reqCode: reqObj.reqCode,
             name: reqObj.name,
@@ -11971,7 +11981,7 @@ document.addEventListener('keydown', function(e) {
             style: studentObj.style,
             batch: studentObj.batch,
             monthlyFee: studentObj.monthlyFee,
-            feeStatus: cloudFeeStatusLabel(studentObj.feeStatus, studentObj.paymentRequest),
+            feeStatus: studentObj.accountStatus === 'PendingApproval' ? 'Approval Pending' : (studentObj.accountStatus === 'Rejected' ? 'Rejected' : cloudFeeStatusLabel(studentObj.feeStatus, studentObj.paymentRequest)),
             feeDueDay: studentObj.feeDueDay || 5,
             joined: studentObj.joined
         });
@@ -11994,13 +12004,13 @@ document.addEventListener('keydown', function(e) {
     document.getElementById('reg-resend-sms-btn').addEventListener('click', () => {
         if (!activeRegRequest) return;
         dispatchSmsOtp(activeRegRequest);
-        showToast(`OTP (${activeRegRequest.reqCode}) re-sent to Studio Admin!`);
+        showToast(`OTP re-sent to your email (${activeRegRequest.email || ''}).`);
     });
 
     document.getElementById('login-resend-sms-btn').addEventListener('click', () => {
         if (!activeLoginRequest) return;
         dispatchSmsOtp(activeLoginRequest);
-        showToast(`Login OTP (${activeLoginRequest.reqCode}) re-sent to Studio Admin!`);
+        showToast(activeLoginRequest.email ? `Login OTP re-sent to your email (${activeLoginRequest.email}).` : 'Login OTP re-sent.');
     });
 
     document.getElementById('smsWebhookForm').addEventListener('submit', (e) => {
@@ -12061,9 +12071,13 @@ document.addEventListener('keydown', function(e) {
             showToast('Please enter a valid 10-digit mobile number.');
             return;
         }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+            showToast('Please enter your correct email — your OTP will be sent there.');
+            return;
+        }
         const existing = state.students.find((s) => s.phone === phone);
         if (existing) {
-            showToast(`Mobile already registered (${existing.id}). Use Student Login.`);
+            showToast(isStudentApproved(existing) ? `Mobile already registered (${existing.id}). Use Student Login.` : studentAccountBlockMessage(existing));
             return;
         }
 
@@ -12100,7 +12114,7 @@ document.addEventListener('keydown', function(e) {
         document.getElementById('reg-step-1').classList.add('hidden');
         document.getElementById('reg-step-2').classList.remove('hidden');
         saveRegDraftState(true);
-        showToast(`OTP request ${reqCode} sent to Studio Admin!`);
+        showToast(`OTP sent to your email (${email}).`);
     });
 
     document.getElementById('reg-cancel-btn').addEventListener('click', () => {
@@ -12117,7 +12131,7 @@ document.addEventListener('keydown', function(e) {
         if (!activeRegRequest) return;
         const entered = document.getElementById('reg-otp-input').value.trim();
         if (entered !== activeRegRequest.otp) {
-            showToast('Incorrect OTP! Ask Studio Admin for the valid 6-digit OTP.');
+            showToast('Incorrect OTP. Please check your email and try again.');
             return;
         }
 
@@ -12138,6 +12152,7 @@ document.addEventListener('keydown', function(e) {
             monthlyFee: batchInfo ? batchInfo.fee : 1500,
             feeDueDay: activeRegRequest.feeDueDay || 5,
             feeStatus: 'Pending',
+            accountStatus: 'PendingApproval',
             paymentMode: '—',
             receiptNo: '—',
             paymentRequest: null,
@@ -12149,9 +12164,6 @@ document.addEventListener('keydown', function(e) {
         state.pendingOtps = state.pendingOtps.filter((r) => r.reqCode !== activeRegRequest.reqCode);
         saveState();
         syncStudentToSheet(newStudent);
-        if (newStudent.email && newStudent.email.includes('@')) {
-            sendStudentWelcomeEmail(newStudent);
-        }
 
         // Show distinct classical Verification Complete animation on Admin OTP acceptance
         document.getElementById('visitorForm').reset();
@@ -12168,23 +12180,19 @@ document.addEventListener('keydown', function(e) {
         activeRegRequest = null;
         clearRegDraftState();
 
-        loggedInStudentId = newId;
-        adminUnlocked = false;
-        lockAdminPanelDom();
-        applyRoleAccess('student');
-        renderStudentDashboard(newStudent);
+        loggedInStudentId = null;
         switchStudentMode('login');
-        showToast(`Verified! Student ID ${newId} created.`);
-        openVerifiedDoneModal(newStudent);
+        showToast(`OTP verified! Student ID ${newId} is waiting for studio approval. Batch, fee and QR pass will open after approval.`);
     });
 
     // --- UNIFIED SMART LOGIN (STUDENT & FACULTY) WITH ADMIN OTP ---
-    document.getElementById('studentLoginRequestForm').addEventListener('submit', (e) => {
+    document.getElementById('studentLoginRequestForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!isOtpApiConnected()) {
             showToast('OTP process paused: Please paste & save your API URL once in Admin → OTP Desk.');
             return;
         }
+        try { if (typeof syncFromStudioApi === 'function') await syncFromStudioApi(true); } catch (err) {}
         const query = document.getElementById('login-identifier').value.trim();
         const cleanDigits = query.replace(/\D/g, '');
 
@@ -12202,6 +12210,10 @@ document.addEventListener('keydown', function(e) {
         }
 
         const isFaculty = Boolean(fac);
+        if (!isFaculty && !isStudentApproved(target)) {
+            showToast(studentAccountBlockMessage(target));
+            return;
+        }
         const phoneForOtp = (target.phone && /^\d{10}$/.test(target.phone)) ? target.phone : '8010015600';
         const reqCode = generateRequestCode();
         const otp = computeAdminOtp(reqCode, phoneForOtp);
@@ -12213,6 +12225,7 @@ document.addEventListener('keydown', function(e) {
             reqCode,
             userId: target.id,
             name: target.name,
+            email: target.email || '',
             phone: phoneForOtp,
             batch: target.batch || 'All MWF Batches',
             otp,
@@ -12233,7 +12246,7 @@ document.addEventListener('keydown', function(e) {
 
         document.getElementById('login-step-1').classList.add('hidden');
         document.getElementById('login-step-2').classList.remove('hidden');
-        showToast(`${isFaculty ? 'Faculty' : 'Student'} Login OTP ${reqCode} sent to Studio Admin!`);
+        showToast(activeLoginRequest.email ? `Login OTP sent to your email (${activeLoginRequest.email}).` : 'Login OTP sent. No email on file — please contact the studio.');
     });
 
     document.getElementById('login-cancel-btn').addEventListener('click', () => {
@@ -12246,7 +12259,7 @@ document.addEventListener('keydown', function(e) {
         if (!activeLoginRequest) return;
         const entered = document.getElementById('login-otp-input').value.trim();
         if (entered !== activeLoginRequest.otp) {
-            showToast('Invalid Login OTP. Ask Studio Admin for the code.');
+            showToast('Incorrect OTP. Please check your email and try again.');
             return;
         }
         const req = activeLoginRequest;
@@ -12271,6 +12284,10 @@ document.addEventListener('keydown', function(e) {
         }
 
         const student = state.students.find((s) => s.id === req.userId);
+        if (student && !isStudentApproved(student)) {
+            showToast(studentAccountBlockMessage(student));
+            return;
+        }
         if (student) {
             loggedInFacultyId = null;
             loggedInStudentId = student.id;
@@ -12285,6 +12302,13 @@ document.addEventListener('keydown', function(e) {
     });
 
     function renderStudentDashboard(student) {
+        if (student && !isStudentApproved(student)) {
+            document.getElementById('student-dashboard')?.classList.add('hidden');
+            document.getElementById('login-step-2')?.classList.add('hidden');
+            document.getElementById('login-step-1')?.classList.remove('hidden');
+            showToast(studentAccountBlockMessage(student));
+            return;
+        }
         document.getElementById('login-step-1').classList.add('hidden');
         document.getElementById('login-step-2').classList.add('hidden');
         document.getElementById('student-dashboard').classList.remove('hidden');
@@ -12786,7 +12810,7 @@ document.addEventListener('keydown', function(e) {
                         </div>
                         <span class="status-badge status-pending">${label}</span>
                     </div>
-                    <div class="otp-reveal-box">
+                    ${req.email ? `<div class="helper-text" style="margin-top:6px;">OTP sent to student email: <strong>${escapeHtml(req.email)}</strong> • ${escapeHtml(req.reqCode)}</div>` : `<div class="otp-reveal-box">
                         <div>
                             <div style="font-size:0.7rem; color:#a8a29e;">OTP • ${escapeHtml(req.reqCode)} • ${escapeHtml(req.createdAt || '')}</div>
                             <div class="otp-digits">${escapeHtml(req.otp)}</div>
@@ -12795,7 +12819,7 @@ document.addEventListener('keydown', function(e) {
                             <button type="button" class="btn btn-outline btn-sm copy-otp-btn" data-otp="${escapeHtml(req.otp)}" style="background:#fcfbf9; color:#000;">Copy</button>
                             <a href="${smsReplyHref}" class="btn btn-sms btn-sm">Send SMS</a>
                         </div>
-                    </div>
+                    </div>`}
                 </div>
             `;
         };
@@ -12834,9 +12858,11 @@ document.addEventListener('keydown', function(e) {
             container.innerHTML = `<div class="card-soft helper-text" style="text-align:center;">No matching students found.</div>`;
             return;
         }
-        container.innerHTML = filtered.map((s) => {
+        container.innerHTML = [...filtered].sort((a, b) => (a.accountStatus === 'PendingApproval' ? 0 : 1) - (b.accountStatus === 'PendingApproval' ? 0 : 1)).map((s) => {
             const isPaid = s.feeStatus === 'Paid';
             const isSuspended = s.feeStatus === 'Suspended';
+            const isPendingApproval = s.accountStatus === 'PendingApproval';
+            const isRejected = s.accountStatus === 'Rejected';
             const dueDay = Math.min(10, Math.max(1, parseInt(s.feeDueDay || 5, 10) || 5));
             const dueOrd = formatOrdinalDay(dueDay);
             const todayNum = new Date().getDate();
@@ -12849,14 +12875,14 @@ document.addEventListener('keydown', function(e) {
                             <div class="helper-text" style="margin:2px 0 0;"><code>${escapeHtml(s.id)}</code> • ${escapeHtml(s.phone)}</div>
                             <div class="helper-text" style="margin:2px 0 0;">${escapeHtml(s.style)} • ${escapeHtml(s.batch)}</div>
                         </div>
-                        <span class="status-badge ${isSuspended ? 'status-pending' : (isPaid ? 'status-paid' : 'status-pending')}" style="${isSuspended ? 'background:#fee2e2;color:#991b1b;border-color:#fca5a5;' : ''}">${isSuspended ? 'Logged Out' : (isPaid ? 'Paid' : 'Pending')}</span>
+                        <span class="status-badge ${isSuspended ? 'status-pending' : (isPaid ? 'status-paid' : 'status-pending')}" style="${isSuspended ? 'background:#fee2e2;color:#991b1b;border-color:#fca5a5;' : ''}">${isPendingApproval ? 'Approval Pending' : (isRejected ? 'Rejected' : (isSuspended ? 'Logged Out' : (isPaid ? 'Paid' : 'Pending')))}</span>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap;">
                         <div style="font-size:0.82rem;"><strong>₹${s.monthlyFee}</strong> (${CURRENT_MONTH}) • Due: <strong>${dueOrd}</strong>${isReminderWindow ? ' <span style="color:#15803d; font-weight:700;">• Auto SMS Active</span>' : ''}</div>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button type="button" class="btn btn-sm toggle-fee-btn ${isPaid ? 'btn-outline' : ''}" data-student-id="${escapeHtml(s.id)}">
+                            ${(isPendingApproval || isRejected) ? `<button type="button" class="btn btn-sm approve-student-btn" data-student-id="${escapeHtml(s.id)}" style="background:#15803d; color:#fff;">Approve ✓</button>${isPendingApproval ? `<button type="button" class="btn btn-outline btn-sm reject-student-btn" data-student-id="${escapeHtml(s.id)}" style="color:#b91c1c;border-color:#fca5a5;">Reject</button>` : ''}` : `<button type="button" class="btn btn-sm toggle-fee-btn ${isPaid ? 'btn-outline' : ''}" data-student-id="${escapeHtml(s.id)}">
                                 ${isPaid ? 'Mark Pending' : (s.paymentRequest ? `Approve ${escapeHtml(s.paymentRequest.mode || 'Cash')} ✓` : 'Mark Paid (UPI)')}
-                            </button>
+                            </button>`}
                             <button type="button" class="btn btn-outline btn-sm toggle-suspend-btn" data-student-id="${escapeHtml(s.id)}" style="${isSuspended ? 'color:#166534;border-color:#86efac;' : 'color:#b91c1c;border-color:#fca5a5;'}">
                                 ${isSuspended ? 'Reactivate ✓' : 'Force Logout'}
                             </button>
@@ -13026,6 +13052,27 @@ document.addEventListener('keydown', function(e) {
     }
 
     document.getElementById('admin-student-list').addEventListener('click', (e) => {
+        const approveBtn = e.target.closest('.approve-student-btn');
+        const rejectBtn = e.target.closest('.reject-student-btn');
+        if (approveBtn || rejectBtn) {
+            const stu = state.students.find((s) => s.id === (approveBtn || rejectBtn).dataset.studentId);
+            if (!stu) return;
+            if (approveBtn) {
+                stu.accountStatus = 'Approved';
+                saveState();
+                syncStudentToSheet(stu);
+                sendStudentWelcomeEmail(stu);
+                renderAdminAll();
+                showToast(`${stu.name} approved! They can log in now.`);
+            } else if (confirm(`Reject ${stu.name}'s account?`)) {
+                stu.accountStatus = 'Rejected';
+                saveState();
+                syncStudentToSheet(stu);
+                renderAdminAll();
+                showToast(`${stu.name} rejected.`);
+            }
+            return;
+        }
         const susBtn = e.target.closest('.toggle-suspend-btn');
         if (susBtn) {
             const stu = state.students.find((s) => s.id === susBtn.dataset.studentId);
@@ -13407,7 +13454,7 @@ document.addEventListener('keydown', function(e) {
         document.getElementById('fcp-step-1').classList.add('hidden');
         document.getElementById('fcp-step-2').classList.remove('hidden');
         playStepTickSound();
-        showToast(`Faculty OTP request ${reqCode} sent to Studio Admin!`);
+        showToast(`Faculty OTP sent to your email (${email}).`);
     });
 
     const fcpResendBtn = document.getElementById('fcp-resend-sms-btn');
@@ -13415,7 +13462,7 @@ document.addEventListener('keydown', function(e) {
         fcpResendBtn.addEventListener('click', () => {
             if (!activeFacultyRegRequest) return;
             dispatchSmsOtp(activeFacultyRegRequest);
-            showToast(`Faculty OTP (${activeFacultyRegRequest.reqCode}) re-sent to Studio Admin!`);
+            showToast(`Faculty OTP re-sent to your email (${activeFacultyRegRequest.email || ''}).`);
         });
     }
 
@@ -13434,7 +13481,7 @@ document.addEventListener('keydown', function(e) {
             if (!activeFacultyRegRequest) return;
             const entered = document.getElementById('fcp-otp-input').value.trim();
             if (entered !== activeFacultyRegRequest.otp) {
-                showToast('Incorrect OTP! Ask Studio Admin for the valid 6-digit Faculty OTP.');
+                showToast('Incorrect OTP. Please check your email and try again.');
                 return;
             }
             const req = activeFacultyRegRequest;
@@ -15988,6 +16035,9 @@ document.addEventListener('keydown', function(e) {
                     const isUpiPend = isCurrentMonthStatus && /^upi\s*pending/i.test(rawStatus);
                     const isPaid = isCurrentMonthStatus && /^paid/i.test(rawStatus);
                     const isSuspendedCloud = /^suspended$/i.test(rawStatus);
+                    const cloudAccountStatus = /^approval pending$/i.test(rawStatus) ? 'PendingApproval'
+                        : (/^rejected$/i.test(rawStatus) ? 'Rejected'
+                        : ((isCurrentMonthStatus || isSuspendedCloud) ? 'Approved' : null));
                     const normalizedStatus = isSuspendedCloud ? 'Suspended' : (isPaid ? 'Paid' : 'Pending');
                     const cloudPayReq = isCashPend ? { mode: 'Cash', requestedAt: 'Live Cloud' } : (isUpiPend ? { mode: 'UPI', requestedAt: 'Live Cloud' } : null);
 
@@ -16006,6 +16056,7 @@ document.addEventListener('keydown', function(e) {
                             joined: String(cs.joined || CURRENT_MONTH),
                             monthlyFee: Number(cs.monthlyFee) || 1500,
                             feeStatus: normalizedStatus,
+                            accountStatus: cloudAccountStatus || 'Approved',
                             paymentMode: isPaid ? 'Cash/UPI' : '—',
                             receiptNo: isPaid ? 'AKR-CLOUD' : '—',
                             paymentRequest: cloudPayReq,
@@ -16016,6 +16067,11 @@ document.addEventListener('keydown', function(e) {
                         mergedCount++;
                     } else {
                         const localStu = state.students[idx];
+                        if (cloudAccountStatus && localStu.accountStatus !== cloudAccountStatus) {
+                            localStu.accountStatus = cloudAccountStatus;
+                            mergedCount++;
+                        }
+                        if (cs.email && !localStu.email) localStu.email = String(cs.email);
                         if (cloudPayReq && !localStu.paymentRequest && localStu.feeStatus !== 'Paid') {
                             localStu.paymentRequest = cloudPayReq;
                             newCashReqCount++;
@@ -16615,7 +16671,7 @@ function doGet(e) {
   const pendingOtps = otpRows.slice(-50).filter(r => r[0]).map(r => ({
     reqCode: String(r[0]), otp: String(r[1]), name: String(r[2] || ''),
     phone: String(r[3] || ''), style: String(r[4] || ''), batch: String(r[5] || ''),
-    type: String(r[6] || 'REGISTER'), createdAt: String(r[7] || '')
+    type: String(r[6] || 'REGISTER'), createdAt: String(r[7] || ''), email: String(r[8] || '')
   })).reverse();
   const madSheet = ss.getSheetByName('MAD_VIDEOS') || ss.insertSheet('MAD_VIDEOS');
   const madRows = madSheet.getLastRow() > 1 ? madSheet.getDataRange().getValues().slice(1) : [];
@@ -16636,8 +16692,8 @@ function doPost(e) {
   const ss = getStudioSpreadsheet_();
   if (data.action === 'SEND_OTP') {
     const otpSheet = ss.getSheetByName('OTP_Requests') || ss.insertSheet('OTP_Requests');
-    if (otpSheet.getLastRow() === 0) otpSheet.appendRow(['ReqCode','OTP','Name','Phone','Style','Batch','Type','CreatedAt']);
-    otpSheet.appendRow([data.reqCode || ('AKR-' + Date.now()), String(data.otp || ''), data.name || '', data.phone || '', data.style || '', data.batch || '', data.type || 'REGISTER', new Date().toISOString()]);
+    if (otpSheet.getLastRow() === 0) otpSheet.appendRow(['ReqCode','OTP','Name','Phone','Style','Batch','Type','CreatedAt','Email']);
+    otpSheet.appendRow([data.reqCode || ('AKR-' + Date.now()), String(data.otp || ''), data.name || '', data.phone || '', data.style || '', data.batch || '', data.type || 'REGISTER', new Date().toISOString(), data.studentEmail || data.email || '']);
     if (FAST2SMS_API_KEY && data.phone) {
       try {
         UrlFetchApp.fetch('https://www.fast2sms.com/dev/bulkV2', {
@@ -16649,13 +16705,38 @@ function doPost(e) {
       } catch (err) {}
     }
     try {
-      MailApp.sendEmail(data.adminEmail || ADMIN_EMAIL, 'AAKAAR 6-Digit OTP: ' + data.otp,
-        'Student: ' + data.name + '\nMobile: ' + data.phone + '\nCode: ' + data.reqCode + '\n6-Digit OTP: ' + data.otp);
+      var recipientEmail = String(data.studentEmail || data.recipientEmail || data.email || '').trim();
+      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(recipientEmail)) {
+        MailApp.sendEmail(recipientEmail, 'AAKAAR Dance Studio OTP: ' + data.otp,
+          'Hello ' + (data.name || 'Student') + ',\n\nYour AAKAAR Dance Studio 6-digit OTP is: ' + data.otp +
+          '\nRequest code: ' + (data.reqCode || '') + '\n\nEnter this OTP in the AAKAAR app. Do not share this code with anyone.' +
+          '\nAfter OTP verification, a new student account waits for studio approval before batch, fee and QR pass access.' +
+          '\n\nAAKAAR Dance Studio, Karve Nagar, Pune\n+91 8010015600');
+        MailApp.sendEmail(data.adminEmail || ADMIN_EMAIL,
+          'AAKAAR OTP request: ' + (data.name || 'Student') + ' (' + (data.reqCode || '') + ')',
+          'An OTP was sent to the student email for:\nName: ' + (data.name || '') + '\nMobile: ' + (data.phone || '') +
+          '\nEmail: ' + recipientEmail + '\nBatch: ' + (data.batch || '') + '\nType: ' + (data.type || '') +
+          '\nRequest code: ' + (data.reqCode || '') + '\n\nThe OTP itself is only in the student email.');
+      } else {
+        MailApp.sendEmail(data.adminEmail || ADMIN_EMAIL, 'AAKAAR 6-Digit OTP: ' + data.otp,
+          'Student: ' + data.name + '\nMobile: ' + data.phone + '\nCode: ' + data.reqCode + '\n6-Digit OTP: ' + data.otp +
+          '\n\n(No student email was supplied, so the OTP was sent to the studio inbox.)');
+      }
     } catch (err) {}
   } else if (data.action === 'SAVE_STUDENT') {
     const sheet = ss.getSheetByName('Students') || ss.insertSheet('Students');
     if (sheet.getLastRow() === 0) sheet.appendRow(['ID','Name','Age','Phone','Email','Style','Batch','Fee','Status','Joined']);
-    sheet.appendRow([data.id, data.name, data.age, data.phone, data.email, data.style, data.batch, data.monthlyFee, data.feeStatus, data.joined]);
+    const row = [data.id, data.name, data.age, data.phone, data.email, data.style, data.batch, data.monthlyFee, data.feeStatus, data.joined];
+    const values = sheet.getDataRange().getValues();
+    let updated = false;
+    for (let i = 1; i < values.length; i++) {
+      if (String(values[i][0]) === String(data.id)) {
+        sheet.getRange(i + 1, 1, 1, row.length).setValues([row]);
+        updated = true;
+        break;
+      }
+    }
+    if (!updated) sheet.appendRow(row);
   } else if (data.action === 'STUDENT_WELCOME' && data.email) {
     MailApp.sendEmail(
       String(data.email).trim(),
