@@ -10396,7 +10396,12 @@ document.addEventListener('keydown', function(e) {
     }
     const STUDIO_SECRET_SALT = 'AAKAAR-8010015600-PUNE-2026';
     const STORAGE_KEY = 'aakaar_studio_allinone_v2';
-    const CURRENT_MONTH = 'Dec 2026';
+    const CURRENT_MONTH = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+    function cloudFeeStatusLabel(feeStatus, paymentRequest) {
+        if (feeStatus === 'Suspended') return 'Suspended';
+        if (paymentRequest && feeStatus !== 'Paid') return `${paymentRequest.mode || 'Cash'} Pending (${CURRENT_MONTH})`;
+        return `${feeStatus || 'Pending'} (${CURRENT_MONTH})`;
+    }
 
     const BATCH_CATALOG = [
         { name: 'Kids (6:00 PM – 7:00 PM)', shortLabel: 'Kids • 6–7 PM', days: 'MWF', styles: 'Freestyle, Bollywood, Basics', capacity: 20, fee: 1500 },
@@ -10444,7 +10449,7 @@ document.addEventListener('keydown', function(e) {
             { id: 'WS-102', title: 'Bollywood Wedding Hook-Step Lab', date: 'Sat, 19 Dec • 6:30 PM', fee: 399, spotsLeft: 12, bookedCount: 4 }
         ],
         notices: [
-            { id: 'N-1', title: 'December Fee Reminder', body: 'Kindly clear Dec 2026 monthly fees by the 10th via UPI or Cash approval in the app.', time: 'Today' },
+            { id: 'N-1', title: `${CURRENT_MONTH} Fee Reminder`, body: `Kindly clear ${CURRENT_MONTH} monthly fees by the 10th via UPI or Cash approval in the app.`, time: 'Today' },
             { id: 'N-2', title: 'Regular MWF Classes Active', body: 'All three batches (Kids 6 PM, Ladies 7 PM, Advanced 8 PM) are running on schedule.', time: 'Yesterday' }
         ],
         bookings: [],
@@ -10456,6 +10461,7 @@ document.addEventListener('keydown', function(e) {
     };
 
     let state = loadState();
+    rolloverFeeMonthIfNeeded();
     let activeRegRequest = null;
     let activeLoginRequest = null;
     let loggedInStudentId = null;
@@ -10524,6 +10530,48 @@ document.addEventListener('keydown', function(e) {
             }
         } catch (err) {}
         return ensureStateDefaults(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+    }
+
+    function rolloverFeeMonthIfNeeded() {
+        const prevMonth = state.feeMonth || 'Dec 2026';
+        if (prevMonth === CURRENT_MONTH) return;
+        (state.students || []).forEach((stu) => {
+            if (!stu) return;
+            if (!Array.isArray(stu.feeHistory)) stu.feeHistory = [];
+            const prevEntry = stu.feeHistory.find((h) => h && h.month === prevMonth);
+            if (!prevEntry && stu.feeStatus !== 'Suspended') {
+                stu.feeHistory.unshift({
+                    month: prevMonth,
+                    amount: Number(stu.monthlyFee || 1500),
+                    status: stu.feeStatus === 'Paid' ? 'Paid' : 'Pending',
+                    mode: stu.paymentMode || '',
+                    receiptNo: stu.receiptNo || '',
+                    paidDate: stu.feeStatus === 'Paid' ? (stu.paidDate || '') : '',
+                    saved: stu.feeStatus === 'Paid'
+                });
+            } else if (prevEntry && stu.feeStatus === 'Paid' && prevEntry.status !== 'Paid') {
+                prevEntry.status = 'Paid';
+                prevEntry.mode = stu.paymentMode || prevEntry.mode || '';
+                prevEntry.receiptNo = stu.receiptNo || prevEntry.receiptNo || '';
+                prevEntry.paidDate = stu.paidDate || prevEntry.paidDate || '';
+                prevEntry.saved = true;
+            }
+            if (stu.feeStatus !== 'Suspended') {
+                stu.feeStatus = 'Pending';
+                stu.paymentMode = '';
+                stu.receiptNo = '';
+                stu.paidDate = '';
+                stu.paymentRequest = null;
+            }
+            stu.feeMonth = CURRENT_MONTH;
+        });
+        state.feeMonth = CURRENT_MONTH;
+        saveState();
+        try {
+            (state.students || []).forEach((stu) => {
+                if (stu && typeof syncStudentToSheet === 'function') syncStudentToSheet(stu).catch(() => {});
+            });
+        } catch (e) {}
     }
 
     function saveState() {
@@ -11918,7 +11966,7 @@ document.addEventListener('keydown', function(e) {
             style: studentObj.style,
             batch: studentObj.batch,
             monthlyFee: studentObj.monthlyFee,
-            feeStatus: (studentObj.paymentRequest && studentObj.feeStatus !== 'Paid') ? ((studentObj.paymentRequest.mode || 'Cash') + ' Pending') : (studentObj.feeStatus || 'Pending'),
+            feeStatus: cloudFeeStatusLabel(studentObj.feeStatus, studentObj.paymentRequest),
             feeDueDay: studentObj.feeDueDay || 5,
             joined: studentObj.joined
         });
@@ -12536,7 +12584,7 @@ document.addEventListener('keydown', function(e) {
                 style: stu.style || '',
                 batch: stu.batch || '',
                 monthlyFee: stu.monthlyFee || 1000,
-                feeStatus: stu.feeStatus || 'Pending',
+                feeStatus: cloudFeeStatusLabel(stu.feeStatus, stu.paymentRequest),
                 feeDueDay: stu.feeDueDay || 5,
                 attendancePresent: stu.attendancePresent,
                 attendanceTotal: stu.attendanceTotal,
@@ -14483,27 +14531,9 @@ document.addEventListener('keydown', function(e) {
                     amount: baseAmt,
                     status: stu.feeStatus === 'Paid' ? 'Paid' : 'Pending',
                     mode: stu.paymentMode || 'UPI',
-                    receiptNo: stu.receiptNo || `AKR-${String(stu.id || '01').slice(-2)}12`,
+                    receiptNo: stu.receiptNo || `AKR-${String(stu.id || '01').slice(-2)}${String(new Date().getMonth() + 1).padStart(2, '0')}`,
                     paidDate: stu.feeStatus === 'Paid' ? (stu.paidDate || todayStr) : '',
                     saved: stu.feeStatus === 'Paid'
-                },
-                {
-                    month: 'Nov 2026',
-                    amount: baseAmt,
-                    status: 'Paid',
-                    mode: 'UPI',
-                    receiptNo: `AKR-${String(stu.id || '01').slice(-2)}11`,
-                    paidDate: '05 Nov 2026',
-                    saved: true
-                },
-                {
-                    month: 'Oct 2026',
-                    amount: baseAmt,
-                    status: 'Paid',
-                    mode: 'Cash',
-                    receiptNo: `AKR-${String(stu.id || '01').slice(-2)}10`,
-                    paidDate: '04 Oct 2026',
-                    saved: true
                 }
             ];
         }
@@ -14514,7 +14544,7 @@ document.addEventListener('keydown', function(e) {
                 amount: baseAmt,
                 status: stu.feeStatus === 'Paid' ? 'Paid' : 'Pending',
                 mode: stu.paymentMode || 'UPI',
-                receiptNo: stu.receiptNo || `AKR-${String(stu.id || '01').slice(-2)}12`,
+                receiptNo: stu.receiptNo || `AKR-${String(stu.id || '01').slice(-2)}${String(new Date().getMonth() + 1).padStart(2, '0')}`,
                 paidDate: stu.feeStatus === 'Paid' ? (stu.paidDate || todayStr) : '',
                 saved: false
             };
@@ -15924,9 +15954,11 @@ document.addEventListener('keydown', function(e) {
                 data.students.forEach((cs) => {
                     if (!cs || !cs.id) return;
                     const rawStatus = String(cs.feeStatus || 'Pending').trim();
-                    const isCashPend = /^cash\s*pending/i.test(rawStatus);
-                    const isUpiPend = /^upi\s*pending/i.test(rawStatus);
-                    const isPaid = /^paid$/i.test(rawStatus);
+                    const statusMonthMatch = rawStatus.match(/\(([A-Za-z]{3} \d{4})\)\s*$/);
+                    const isCurrentMonthStatus = Boolean(statusMonthMatch) && statusMonthMatch[1] === CURRENT_MONTH;
+                    const isCashPend = isCurrentMonthStatus && /^cash\s*pending/i.test(rawStatus);
+                    const isUpiPend = isCurrentMonthStatus && /^upi\s*pending/i.test(rawStatus);
+                    const isPaid = isCurrentMonthStatus && /^paid/i.test(rawStatus);
                     const isSuspendedCloud = /^suspended$/i.test(rawStatus);
                     const normalizedStatus = isSuspendedCloud ? 'Suspended' : (isPaid ? 'Paid' : 'Pending');
                     const cloudPayReq = isCashPend ? { mode: 'Cash', requestedAt: 'Live Cloud' } : (isUpiPend ? { mode: 'UPI', requestedAt: 'Live Cloud' } : null);
@@ -15971,10 +16003,10 @@ document.addEventListener('keydown', function(e) {
                             localStu.paymentRequest = null;
                             mergedCount++;
                             if (typeof window.aakaarCheckStudentAccess === 'function') window.aakaarCheckStudentAccess(localStu);
-                        } else if (!isSuspendedCloud && localStu.feeStatus === 'Suspended') {
+                        } else if (isCurrentMonthStatus && !isSuspendedCloud && localStu.feeStatus === 'Suspended') {
                             localStu.feeStatus = normalizedStatus;
                             mergedCount++;
-                        } else if (!cloudPayReq && !isPaid && localStu.paymentRequest) {
+                        } else if (isCurrentMonthStatus && /^pending/i.test(rawStatus) && !cloudPayReq && !isPaid && localStu.paymentRequest) {
                             localStu.paymentRequest = null;
                             localStu.feeStatus = 'Pending';
                             mergedCount++;
@@ -21301,7 +21333,7 @@ function testSetup() {
                 style: stu.style || '',
                 batch: stu.batch || '',
                 monthlyFee: stu.monthlyFee || 1000,
-                feeStatus: stu.feeStatus,
+                feeStatus: cloudFeeStatusLabel(stu.feeStatus, stu.paymentRequest),
                 feeDueDay: stu.feeDueDay || 5,
                 lifecycleStatus: newLc
             }).catch(() => {});
@@ -21331,7 +21363,7 @@ function testSetup() {
                     style: stu.style || '',
                     batch: stu.batch || '',
                     monthlyFee: stu.monthlyFee || 1000,
-                    feeStatus: 'Paid',
+                    feeStatus: `Paid (${CURRENT_MONTH})`,
                     feeDueDay: stu.feeDueDay || 5
                 }).catch(() => {});
             }
@@ -21357,7 +21389,7 @@ function testSetup() {
                     style: stu.style || '',
                     batch: stu.batch || '',
                     monthlyFee: stu.monthlyFee || 1000,
-                    feeStatus: 'Pending',
+                    feeStatus: `Pending (${CURRENT_MONTH})`,
                     feeDueDay: stu.feeDueDay || 5
                 }).catch(() => {});
             }
