@@ -11227,6 +11227,7 @@ document.addEventListener('keydown', function(e) {
         try { if (tabName === 'faculty') renderFacultyPortal(); } catch (e) { console.error(e); }
         try { if (tabName === 'admin' && adminUnlocked) renderAdminAll(); } catch (e) { console.error(e); }
         try { if (tabName === 'profile') renderProfileTab(); } catch (e) { console.error(e); }
+        try { if (tabName === 'about') { renderFounderPhoto(); applySavedAboutText(); } } catch (e) { console.error(e); }
         try {
             window.scrollTo(0, 0);
             document.documentElement.scrollTop = 0;
@@ -15837,11 +15838,38 @@ document.addEventListener('keydown', function(e) {
         setTxt('admin-rev-batches', batchSummary ? `Batches: ${batchSummary}` : 'No students enrolled yet.');
     }
 
+    function buildStudentCsvSummaryRows(students, csvEsc) {
+        let collected = 0;
+        let pendingAmount = 0;
+        let paidCount = 0;
+        (students || []).forEach((s) => {
+            const fee = Number(s.monthlyFee || 1500);
+            if (s.feeStatus === 'Paid') {
+                collected += fee;
+                paidCount += 1;
+            } else {
+                pendingAmount += fee;
+            }
+        });
+        const totalStudents = (students || []).length;
+        return [
+            ['AAKAAR Dance Studio - Student Fee Report'],
+            ['Month', CURRENT_MONTH],
+            ['Total Students', totalStudents],
+            ['Paid Students', paidCount],
+            ['Pending Students', totalStudents - paidCount],
+            ['Month Total (INR)', collected + pendingAmount],
+            ['Collected (INR)', collected],
+            ['Pending Amount (INR)', pendingAmount],
+            []
+        ].map((row) => row.map(csvEsc).join(','));
+    }
+
     function exportAdminStudentsCsv() {
         const students = state.students || [];
         const headers = ['Student ID', 'Name', 'Mobile', 'Email', 'DOB', 'Dance Style', 'Batch', 'Monthly Fee (INR)', 'Fee Status', 'Payment Mode', 'Receipt No', 'Attendance Present', 'Attendance Total', 'Avg Skill Rating'];
         const csvEsc = (val) => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`;
-        const rows = [headers.map(csvEsc).join(',')];
+        const rows = [...buildStudentCsvSummaryRows(students, csvEsc), headers.map(csvEsc).join(',')];
         students.forEach((s) => {
             const sr = s.skillRatings || {};
             const avgSkill = sr.rhythm ? ((Number(sr.rhythm) + Number(sr.footwork || 4) + Number(sr.expressions || 4) + Number(sr.confidence || 4)) / 4).toFixed(1) : '4.3';
@@ -16437,9 +16465,11 @@ document.addEventListener('keydown', function(e) {
             const rows = state.students.map((s) => [
                 s.id, s.name, s.age || '', s.phone, s.email || '', s.style, s.batch, s.monthlyFee, s.feeStatus, s.attendancePresent, s.attendanceTotal, s.joined
             ].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
-            const csv = [headers.join(','), ...rows].join('\n');
+            const csvEsc = (val) => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`;
+            const summaryRows = buildStudentCsvSummaryRows(state.students || [], csvEsc);
+            const csv = '\uFEFF' + [...summaryRows, headers.join(','), ...rows].join('\n');
             const dateStr = new Date().toISOString().slice(0, 10);
-            downloadTextFile(`aakaar_students_${dateStr}.csv`, csv, 'text/csv;charset=utf-8;');
+            downloadTextFile(`aakaar_students_${CURRENT_MONTH.replace(/\s+/g, '_')}_${dateStr}.csv`, csv, 'text/csv;charset=utf-8;');
             showToast('Students CSV exported!');
         });
     }
@@ -19101,6 +19131,7 @@ function testSetup() {
     restoreRegDraftState();
     renderHome();
     renderHomeShowcase();
+    try { renderFounderPhoto(); } catch (e) { console.error(e); }
 
 
     // --- 1-TAP COPY / DOWNLOAD / SHARE FULL index.html FOR GITHUB & NETLIFY (iPHONE READY) ---
