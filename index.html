@@ -8676,6 +8676,7 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                 <div class="sub-tabs">
                     <button type="button" class="sub-tab active" data-admin-tab="otps">OTP Desk</button>
                     <button type="button" class="sub-tab" data-admin-tab="students">Students &amp; Fees</button>
+                    <button type="button" class="sub-tab" data-admin-tab="enquiries">Enquiries</button>
                     <button type="button" class="sub-tab" data-admin-tab="workshops">Workshops</button>
                     <button type="button" class="sub-tab" data-admin-tab="bookings">Bookings</button>
                     <button type="button" class="sub-tab" data-admin-tab="faculty">Faculty</button>
@@ -8798,6 +8799,35 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
                 </div>
 
                 <!-- ADMIN SUB-TAB 3: WORKSHOPS MANAGER -->
+                <div id="admin-sub-enquiries" class="hidden">
+                    <div id="enquiry-counts" style="margin-bottom:10px;"></div>
+                    <form id="addEnquiryForm" class="card-soft" style="margin-bottom:10px;">
+                        <h3 style="margin:0 0 8px;">Add Enquiry</h3>
+                        <div class="form-row-2">
+                            <div class="form-group"><label for="enq-name">Name</label><input type="text" id="enq-name" required placeholder="Full name"></div>
+                            <div class="form-group"><label for="enq-phone">Mobile</label><input type="tel" id="enq-phone" required maxlength="10" placeholder="10-digit mobile"></div>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-group"><label for="enq-batch">Batch</label>
+                                <select id="enq-batch">
+                                    <option value="Kids (6:00 PM – 7:00 PM)">Kids (6–7 PM)</option>
+                                    <option value="Ladies (7:00 PM – 8:00 PM)">Ladies (7–8 PM)</option>
+                                    <option value="Advanced (8:00 PM – 9:00 PM)">Advanced (8–9 PM)</option>
+                                </select>
+                            </div>
+                            <div class="form-group"><label for="enq-status">Status</label>
+                                <select id="enq-status">
+                                    <option value="Enquiry">Enquiry</option>
+                                    <option value="Trial">Trial</option>
+                                    <option value="Joined">Joined</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-sm" style="width:100%;">Add to List</button>
+                    </form>
+                    <div id="enquiry-list"></div>
+                </div>
+
                 <div id="admin-sub-workshops" class="hidden">
                     <form id="addWorkshopForm" class="card-soft">
                         <h3>Create Workshop / Event</h3>
@@ -10464,6 +10494,7 @@ document.addEventListener('keydown', function(e) {
             { id: 'N-2', title: 'Regular MWF Classes Active', body: 'All three batches (Kids 6 PM, Ladies 7 PM, Advanced 8 PM) are running on schedule.', time: 'Yesterday' }
         ],
         bookings: [],
+        enquiries: [],
         pendingOtps: [],
         madVideos: [],
         madNextEvent: { title: "M.A.D — Monthly Annual Day", date: "", time: "17:00", venue: "AAKAAR Dance Studio • Karve Nagar, Pune" },
@@ -10501,6 +10532,7 @@ document.addEventListener('keydown', function(e) {
         } catch (e) {}
 
         if (!Array.isArray(obj.madVideos)) obj.madVideos = [];
+        if (!Array.isArray(obj.enquiries)) obj.enquiries = [];
         if (!obj.madNextEvent || typeof obj.madNextEvent !== 'object') obj.madNextEvent = { title: 'M.A.D — Monthly Annual Day', date: '', time: '17:00', venue: 'AAKAAR Dance Studio • Karve Nagar, Pune' };
         if (!obj.smsWebhookUrl || !String(obj.smsWebhookUrl).trim().startsWith('https://') || (String(obj.smsWebhookUrl).trim() === 'https://script.google.com/macros/s/AKfycbx6LZR-XGyrp0RlM6-059-chEeMrYc3n39QRBBn8aN0YhN-BnDkUvwDYB6Bxm8DFjfA/exec' || String(obj.smsWebhookUrl).trim() === 'https://script.google.com/macros/s/AKfycbxVckNvog2NNI1PS3trENGfPyj5bR6WODdWv4C5YlfVquHYCXTwIUtdYx6I1gQjscY_/exec')) {
             obj.smsWebhookUrl = PERMANENT_STUDIO_API_URL;
@@ -12735,7 +12767,7 @@ document.addEventListener('keydown', function(e) {
         btn.addEventListener('click', () => {
             currentAdminSubTab = btn.dataset.adminTab;
             document.querySelectorAll('[data-admin-tab]').forEach((b) => b.classList.toggle('active', b.dataset.adminTab === currentAdminSubTab));
-            ['otps', 'students', 'workshops', 'bookings', 'faculty', 'settings'].forEach((k) => {
+            ['otps', 'students', 'enquiries', 'workshops', 'bookings', 'faculty', 'settings'].forEach((k) => {
                 document.getElementById(`admin-sub-${k}`).classList.toggle('hidden', currentAdminSubTab !== k);
             });
             renderAdminAll();
@@ -12779,6 +12811,7 @@ document.addEventListener('keydown', function(e) {
         renderAdminCashApprovals();
         renderPendingOtps();
         renderAdminStudents();
+        renderEnquiries();
         renderAdminWorkshops();
         renderAdminBookings();
         renderAdminFaculty();
@@ -12965,6 +12998,49 @@ document.addEventListener('keydown', function(e) {
                     </div>
                 </div>
             `;
+        }).join('');
+    }
+
+    function renderEnquiries() {
+        const listEl = document.getElementById('enquiry-list');
+        const countsEl = document.getElementById('enquiry-counts');
+        if (!listEl) return;
+        if (!Array.isArray(state.enquiries)) state.enquiries = [];
+        const order = { Enquiry: 0, Trial: 1, Joined: 2, 'Not Interested': 3 };
+        const items = [...state.enquiries].sort((a, b) =>
+            (order[a.status] ?? 0) - (order[b.status] ?? 0) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        const count = (st) => state.enquiries.filter((e) => e.status === st).length;
+        if (countsEl) countsEl.innerHTML = `<div class="card-soft" style="text-align:center; font-weight:800; font-size:0.86rem;">Enquiry ${count('Enquiry')} • Trial ${count('Trial')} • Joined ${count('Joined')}</div>`;
+        if (!items.length) {
+            listEl.innerHTML = `<div class="card-soft helper-text" style="text-align:center;">No enquiries yet. Add one above, or a Free Trial booking will appear here.</div>`;
+            return;
+        }
+        listEl.innerHTML = items.map((e) => {
+            const msg = e.status === 'Joined'
+                ? `Hello ${e.name}, welcome to AAKAAR Dance Studio! Your batch is ${e.batch} (Mon, Wed, Fri). See you in class!`
+                : (e.status === 'Trial'
+                    ? `Hello ${e.name}, this is AAKAAR Dance Studio. How was your free trial class? Admissions are open for ${e.batch} (Mon, Wed, Fri). Reply here to join!`
+                    : `Hello ${e.name}, this is AAKAAR Dance Studio, Karve Nagar. You enquired about dance classes (${e.batch}, Mon/Wed/Fri). Your first trial class is FREE. Which day will you come?`);
+            const href = `https://wa.me/91${String(e.phone || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`;
+            const nextBtn = e.status === 'Enquiry'
+                ? `<button type="button" class="btn btn-outline btn-sm enq-status-btn" data-enq-id="${escapeHtml(e.id)}" data-next="Trial">Trial Done →</button>`
+                : (e.status === 'Trial' ? `<button type="button" class="btn btn-sm enq-status-btn" data-enq-id="${escapeHtml(e.id)}" data-next="Joined" style="background:#15803d; color:#fff;">Joined ✓</button>` : '');
+            return `
+            <div class="list-item" style="${e.status === 'Not Interested' ? 'opacity:0.55;' : ''}">
+                <div class="list-item-top">
+                    <div>
+                        <strong>${escapeHtml(e.name)}</strong>
+                        <div class="helper-text" style="margin:2px 0 0;">${escapeHtml(e.phone)} • ${escapeHtml(e.batch || '')}</div>
+                    </div>
+                    <span class="status-badge ${e.status === 'Joined' ? 'status-paid' : 'status-pending'}">${escapeHtml(e.status)}</span>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                    <a href="${href}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-wa-remind">WhatsApp</a>
+                    ${nextBtn}
+                    ${e.status !== 'Not Interested' && e.status !== 'Joined' ? `<button type="button" class="btn btn-outline btn-sm enq-status-btn" data-enq-id="${escapeHtml(e.id)}" data-next="Not Interested">Not Interested</button>` : ''}
+                    <button type="button" class="btn btn-outline btn-sm enq-delete-btn" data-enq-id="${escapeHtml(e.id)}" style="color:#b91c1c;border-color:#fca5a5;">Delete</button>
+                </div>
+            </div>`;
         }).join('');
     }
 
@@ -13215,6 +13291,50 @@ document.addEventListener('keydown', function(e) {
         feeReminderQueue = feeReminderQueue.filter((id) => id !== stu.id);
         saveState();
         setTimeout(renderFeeReminders, 600);
+    });
+
+    document.getElementById('addEnquiryForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('enq-name').value.trim();
+        const phone = document.getElementById('enq-phone').value.replace(/\D/g, '');
+        if (!name || phone.length !== 10) { showToast('Name aani 10-digit mobile taka.'); return; }
+        if (!Array.isArray(state.enquiries)) state.enquiries = [];
+        if (state.enquiries.some((x) => x.phone === phone && x.status !== 'Not Interested')) {
+            showToast('Ha number already list madhe aahe.');
+            return;
+        }
+        state.enquiries.unshift({
+            id: 'ENQ-' + Date.now(),
+            name, phone,
+            batch: document.getElementById('enq-batch').value,
+            status: document.getElementById('enq-status').value,
+            createdAt: new Date().toISOString().slice(0, 10)
+        });
+        saveState();
+        e.target.reset();
+        renderEnquiries();
+        showToast(`${name} list madhe add zala.`);
+    });
+
+    document.getElementById('enquiry-list')?.addEventListener('click', (e) => {
+        const statusBtn = e.target.closest('.enq-status-btn');
+        const deleteBtn = e.target.closest('.enq-delete-btn');
+        if (!Array.isArray(state.enquiries)) state.enquiries = [];
+        if (statusBtn) {
+            const item = state.enquiries.find((x) => x.id === statusBtn.dataset.enqId);
+            if (!item) return;
+            item.status = statusBtn.dataset.next;
+            saveState();
+            renderEnquiries();
+            showToast(`${item.name}: ${item.status}`);
+        } else if (deleteBtn) {
+            const item = state.enquiries.find((x) => x.id === deleteBtn.dataset.enqId);
+            if (item && confirm(`Delete ${item.name} from list?`)) {
+                state.enquiries = state.enquiries.filter((x) => x.id !== item.id);
+                saveState();
+                renderEnquiries();
+            }
+        }
     });
 
     document.getElementById('student-search').addEventListener('input', renderAdminStudents);
@@ -17807,6 +17927,13 @@ function testSetup() {
                 return;
             }
             const passCode = 'TRIAL-' + Math.floor(1000 + Math.random() * 9000);
+            if (!Array.isArray(state.enquiries)) state.enquiries = [];
+            if (!state.enquiries.some((x) => x.phone === phone && x.status !== 'Not Interested')) {
+                state.enquiries.unshift({
+                    id: 'ENQ-' + Date.now(), name, phone, batch,
+                    status: 'Trial', createdAt: new Date().toISOString().slice(0, 10)
+                });
+            }
             state.bookings.unshift({
                 id: passCode,
                 name: `${name} (${phone})`,
