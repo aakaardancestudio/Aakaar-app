@@ -12845,38 +12845,56 @@ document.addEventListener('keydown', function(e) {
         renderAdminStudents();
     });
 
+    let feeReminderQueue = [];
+    function feeReminderHref(s) {
+        const dueOrd = formatOrdinalDay(Math.min(10, Math.max(1, parseInt(s.feeDueDay || 5, 10) || 5)));
+        const msg = `Hello ${s.name}, friendly reminder from AAKAAR Dance Studio: Your monthly fee of ₹${s.monthlyFee} for ${CURRENT_MONTH} (${s.batch}) is due by the ${dueOrd}. Pay via UPI: kishordolas41-1@okicici or Cash at studio. Thank you!`;
+        return `https://wa.me/91${String(s.phone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`;
+    }
+    function pendingFeeStudents() {
+        return (state.students || []).filter((s) =>
+            s && s.feeStatus !== 'Paid' && s.feeStatus !== 'Suspended' &&
+            isStudentApproved(s) && String(s.phone || '').replace(/\D/g, '').length >= 10);
+    }
     function renderFeeReminders() {
         const box = document.getElementById('fee-reminder-box');
         if (!box) return;
-        const pending = (state.students || []).filter((s) =>
-            s && s.feeStatus !== 'Paid' && s.feeStatus !== 'Suspended' &&
-            isStudentApproved(s) && String(s.phone || '').replace(/\D/g, '').length >= 10);
+        const pending = pendingFeeStudents();
         if (!pending.length) {
+            feeReminderQueue = [];
             box.innerHTML = `<div class="card-soft helper-text" style="text-align:center;">Fee Reminders • ${CURRENT_MONTH}: All fees paid. ✓</div>`;
             return;
         }
         const total = pending.reduce((a, s) => a + (Number(s.monthlyFee) || 0), 0);
+        const enabled = pending.filter((s) => s.feeReminderEnabled !== false);
         const sorted = [...pending].sort((a, b) =>
+            ((a.feeReminderEnabled === false) ? 1 : 0) - ((b.feeReminderEnabled === false) ? 1 : 0) ||
             ((a.feeReminderSentFor === CURRENT_MONTH) ? 1 : 0) - ((b.feeReminderSentFor === CURRENT_MONTH) ? 1 : 0) ||
             String(a.name).localeCompare(String(b.name)));
+        const allLabel = feeReminderQueue.length
+            ? `Next Reminder (${feeReminderQueue.length} left) →`
+            : `All Pending Fees Reminder (${enabled.length})`;
         box.innerHTML = `
             <div class="card-soft">
                 <div class="list-item-top" style="align-items:center; margin-bottom:8px;">
                     <h3 style="margin:0; font-size:0.94rem;">Fee Reminders • ${CURRENT_MONTH}</h3>
                     <span class="status-badge status-pending">${pending.length} pending • ₹${total.toLocaleString('en-IN')}</span>
                 </div>
+                <button type="button" id="fee-reminder-all-btn" class="btn btn-sm" style="width:100%; margin-bottom:6px;" ${enabled.length ? '' : 'disabled'}>${allLabel}</button>
+                <div class="helper-text" style="margin:0 0 4px;">All Pending tap kela ki ek-ek student cha WhatsApp ughadel. Send karun parat ye aani Next tap kar.</div>
                 ${sorted.map((s) => {
-                    const dueOrd = formatOrdinalDay(Math.min(10, Math.max(1, parseInt(s.feeDueDay || 5, 10) || 5)));
-                    const msg = `Hello ${s.name}, friendly reminder from AAKAAR Dance Studio: Your monthly fee of ₹${s.monthlyFee} for ${CURRENT_MONTH} (${s.batch}) is due by the ${dueOrd}. Pay via UPI: kishordolas41-1@okicici or Cash at studio. Thank you!`;
-                    const href = `https://wa.me/91${String(s.phone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`;
                     const sent = s.feeReminderSentFor === CURRENT_MONTH;
+                    const on = s.feeReminderEnabled !== false;
                     return `
-                    <div class="list-item-top" style="align-items:center; padding:7px 0; border-top:1px solid #efe7da;">
+                    <div class="list-item-top" style="align-items:center; padding:7px 0; border-top:1px solid #efe7da; ${on ? '' : 'opacity:0.55;'}">
                         <div style="min-width:0;">
                             <strong style="font-size:0.86rem;">${escapeHtml(s.name)}</strong>
-                            <div class="helper-text" style="margin:1px 0 0;">₹${s.monthlyFee} • ${escapeHtml(s.batch || '')}${sent ? ' • Reminder sent ✓' : ''}</div>
+                            <div class="helper-text" style="margin:1px 0 0;">₹${s.monthlyFee} • ${escapeHtml(s.batch || '')}${sent ? ' • Reminder sent ✓' : ''}${on ? '' : ' • Reminder OFF'}</div>
                         </div>
-                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-wa-remind fee-reminder-btn" data-student-id="${escapeHtml(s.id)}" style="${sent ? 'opacity:0.55;' : ''}">${sent ? 'Send Again' : 'WhatsApp'}</a>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                            <button type="button" class="btn btn-outline btn-sm fee-reminder-toggle-btn" data-student-id="${escapeHtml(s.id)}" style="${on ? 'color:#166534;border-color:#86efac;' : 'color:#b91c1c;border-color:#fca5a5;'}">Reminder ${on ? 'ON' : 'OFF'}</button>
+                            ${on ? `<a href="${feeReminderHref(s)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-wa-remind fee-reminder-btn" data-student-id="${escapeHtml(s.id)}" style="${sent ? 'opacity:0.55;' : ''}">${sent ? 'Send Again' : 'WhatsApp'}</a>` : ''}
+                        </div>
                     </div>`;
                 }).join('')}
             </div>`;
@@ -13156,11 +13174,40 @@ document.addEventListener('keydown', function(e) {
     });
 
     document.getElementById('fee-reminder-box')?.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('.fee-reminder-toggle-btn');
+        if (toggleBtn) {
+            const stu = state.students.find((s) => s.id === toggleBtn.dataset.studentId);
+            if (!stu) return;
+            stu.feeReminderEnabled = stu.feeReminderEnabled === false ? true : false;
+            if (!stu.feeReminderEnabled) feeReminderQueue = feeReminderQueue.filter((id) => id !== stu.id);
+            saveState();
+            renderFeeReminders();
+            showToast(`${stu.name}: Fee reminder ${stu.feeReminderEnabled ? 'ON' : 'OFF'}.`);
+            return;
+        }
+        if (e.target.closest('#fee-reminder-all-btn')) {
+            if (!feeReminderQueue.length) {
+                feeReminderQueue = pendingFeeStudents()
+                    .filter((s) => s.feeReminderEnabled !== false)
+                    .sort((a, b) => ((a.feeReminderSentFor === CURRENT_MONTH) ? 1 : 0) - ((b.feeReminderSentFor === CURRENT_MONTH) ? 1 : 0) || String(a.name).localeCompare(String(b.name)))
+                    .map((s) => s.id);
+            }
+            const nextId = feeReminderQueue.shift();
+            const stu = state.students.find((s) => s.id === nextId);
+            if (!stu) { renderFeeReminders(); return; }
+            stu.feeReminderSentFor = CURRENT_MONTH;
+            saveState();
+            window.open(feeReminderHref(stu), '_blank');
+            showToast(feeReminderQueue.length ? `${stu.name} cha WhatsApp ughadla. Send karun Next tap kar (${feeReminderQueue.length} left).` : `${stu.name} cha WhatsApp ughadla. Sagale pending reminders zale! ✓`);
+            setTimeout(renderFeeReminders, 600);
+            return;
+        }
         const btn = e.target.closest('.fee-reminder-btn');
         if (!btn) return;
         const stu = state.students.find((s) => s.id === btn.dataset.studentId);
         if (!stu) return;
         stu.feeReminderSentFor = CURRENT_MONTH;
+        feeReminderQueue = feeReminderQueue.filter((id) => id !== stu.id);
         saveState();
         setTimeout(renderFeeReminders, 600);
     });
