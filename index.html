@@ -7095,6 +7095,14 @@ body.aakaar-verified-admin .adm-home-pulse { display: block; }
 
 </style>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+<style id="aakaar-fix-v2">
+#ptr-indicator{height:0!important;margin:0!important;padding:0!important}
+.dancer-logo{object-fit:contain!important;height:auto!important}
+.card,.id-card,.panel .card,details.card{border-radius:6px!important}
+.btn,button,input,select,textarea,.status-badge{border-radius:4px!important}
+.app-shell{padding-bottom:170px!important}
+#panel-home .card:last-child{margin-bottom:0!important}
+</style>
 </head>
 <body>
 
@@ -14059,7 +14067,7 @@ document.addEventListener('keydown', function(e) {
             const pct = total > 0 ? Math.round((present / total) * 100) : 100;
             if (myBatchEl) myBatchEl.textContent = stu.batch || 'MWF Regular Batch';
             if (myMetaEl) myMetaEl.textContent = `${stu.style || 'Dance'} • ${stu.level || 'Regular'} • ID: ${stu.id}`;
-            if (attBadgeEl) attBadgeEl.textContent = `${pct}% Attendance`;
+            if (attBadgeEl) attBadgeEl.textContent = `${pct}% Present`;
             if (attRatioEl) attRatioEl.textContent = `${present} / ${total} Classes`;
             if (attFillEl) attFillEl.style.width = `${Math.max(8, Math.min(100, pct))}%`;
         }
